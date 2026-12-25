@@ -1,0 +1,36 @@
+#!/bin/bash
+# Actions d'administration de GivreOS, lancees par le Centre via pkexec, ou avec sudo.
+# Seules les actions ci-dessous sont possibles ; les paquets viennent du catalogue.
+set -uo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+[ "$(id -u)" = 0 ] || { echo "Droits administrateur nécessaires."; exit 1; }
+CAT=/usr/share/givre/catalogue.json
+APT=(apt-get -y -o DPkg::Lock::Timeout=120 -o Acquire::Retries=3)
+app() { # app identifiant -> "type paquets..."
+  [[ ${1:-} =~ ^[a-z0-9-]+$ ]] || return 1
+  python3 -I -c 'import json,sys
+for a in json.load(open(sys.argv[1])):
+    if a["id"]==sys.argv[2]: print(a["type"],*a["paquets"]); break
+else: sys.exit(1)' "$CAT" "$1"
+}
+listes() { # rafraichit les listes si elles datent de plus de 6 heures
+  [ -n "$(find /var/lib/apt/lists -maxdepth 1 -name '*Packages*' -mmin -360 2>/dev/null | head -1)" ] || { echo "Lecture des listes de logiciels..."; "${APT[@]}" update || return 1; }
+}
+flathub() { flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; }
+case ${1:-} in
+  installer) read -r -a A < <(app "${2:-}") || true; [ ${#A[@]} -gt 1 ] || { echo "Appli inconnue."; exit 2; }
+    if [ "${A[0]}" = flatpak ]; then echo "Connexion à Flathub..."; flathub && flatpak install --system -y --noninteractive flathub "${A[@]:1}"
+    else listes && "${APT[@]}" install "${A[@]:1}"; fi;;
+  retirer) read -r -a A < <(app "${2:-}") || true; [ ${#A[@]} -gt 1 ] || { echo "Appli inconnue."; exit 2; }
+    if [ "${A[0]}" = flatpak ]; then flatpak uninstall --system -y --noninteractive "${A[@]:1}"
+    else "${APT[@]}" remove "${A[@]:1}"; fi;;
+  maj) echo "Recherche des mises à jour..."; "${APT[@]}" update && "${APT[@]}" full-upgrade || exit 1
+    if flatpak remotes --system 2>/dev/null | grep -q flathub; then echo "Mise à jour des applis Flatpak..."; flatpak update --system -y --noninteractive; fi
+    [ ! -f /run/reboot-required ] || echo "Redémarre l'ordinateur pour terminer.";;
+  nettoyer) A=$(df --output=avail -k / | tail -1); "${APT[@]}" autoremove --purge; "${APT[@]}" clean; journalctl --vacuum-size=50M
+    flatpak uninstall --system --unused -y --noninteractive 2>/dev/null
+    B=$(df --output=avail -k / | tail -1); echo "Espace libéré : $(( (B-A) / 1024 )) Mo";;
+  pilotes) listes || exit 1; echo "Matériel détecté :"; ubuntu-drivers devices; echo; echo "Installation des pilotes recommandés..."; ubuntu-drivers install;;
+  parefeu) case ${2:-} in on) ufw default deny incoming && ufw --force enable;; off) ufw disable;; etat) ufw status;; *) exit 2;; esac;;
+  *) echo "Usage : givre-action installer|retirer <appli> | maj | nettoyer | pilotes | parefeu on|off|etat"; exit 2;;
+esac

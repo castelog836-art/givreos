@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Descente givrée
+Comment=Esquive les sapins et attrape les flocons
+Exec=givre-descente
+Icon=applications-games
+Categories=Game;ArcadeGame;
+StartupNotify=true

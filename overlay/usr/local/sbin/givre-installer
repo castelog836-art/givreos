@@ -29,7 +29,7 @@ SUPPORT=$(findmnt -rno SOURCE /run/live/medium 2>/dev/null || true)
 PARENT=$(lsblk -no PKNAME "$SUPPORT" 2>/dev/null | head -1)
 lister() {
   lsblk -dnbpo NAME,SIZE,TYPE,RO | while read -r n s t ro; do
-    [ "$t" = disk ] && [ "$ro" = 0 ] && [ "$s" -ge 10000000000 ] || continue
+    [ "$t" = disk ] && [ "$ro" = 0 ] && [ "$s" -ge 14000000000 ] || continue
     [ "$n" = "$SUPPORT" ] || [ "$n" = "/dev/$PARENT" ] && continue
     case $n in /dev/zram*|/dev/fd*) continue;; esac
     echo "$n"
@@ -38,7 +38,37 @@ lister() {
 decrire() { echo "$(lsblk -dno MODEL "$1" | xargs) $(lsblk -dno SIZE "$1" | xargs) $(lsblk -no FSTYPE "$1" | sort -u | xargs)"; }
 nom_ok() { [[ $1 =~ ^[a-z][a-z0-9-]{0,30}$ ]]; }
 
-if [ "${1:-}" = --auto ]; then
+if [ "${1:-}" = --lister ]; then # disques proposables, en JSON, pour l'installateur graphique
+  mapfile -t D < <(lister)
+  for d in "${D[@]}"; do lsblk -Jbpo NAME,SIZE,MODEL,TRAN,FSTYPE,LABEL,PARTTYPENAME "$d"; done | python3 -I -c '
+import json,sys
+t=sys.stdin.read().strip(); dec=json.JSONDecoder(); r=[]; i=0
+while i<len(t):
+    o,n=dec.raw_decode(t,i); i=n
+    while i<len(t) and t[i].isspace(): i+=1
+    for d in o["blockdevices"]:
+        c=[]
+        for q in d.get("children") or [d]:
+            f=(q.get("fstype") or "").lower(); l=q.get("label") or ""
+            x="Windows (NTFS)" if f=="ntfs" else "macOS" if f in("apfs","hfsplus") else "Linux" if f in("ext4","btrfs","xfs","crypto_luks","lvm2_member") else "chiffré (BitLocker)" if f=="bitlocker" else "démarrage (EFI)" if "efi" in (q.get("parttypename") or "").lower() else f.upper()
+            if x: c.append(x+(f" « {l} »" if l else ""))
+        g=int(d["size"])/1e9
+        r.append(dict(nom=d["name"],taille=f"{g/1000:.1f} To".replace(".",",") if g>=1000 else f"{g:.0f} Go",modele=" ".join((d.get("model") or "").split()),usb=d.get("tran")=="usb",contenu=", ".join(dict.fromkeys(c))))
+print(json.dumps(r))'
+  exit 0
+fi
+COMPLET=; FUSEAU=; CONNEXION=0; CLAVIER=
+if [ "${1:-}" = --graphique ]; then # reponses CLE=valeur sur l'entree standard, jamais executees
+  AUTO=1; DISQUE=; NOM=; MACHINE=; MDP=
+  while IFS= read -r l; do v=${l#*=}
+    case ${l%%=*} in DISQUE) DISQUE=$v;; NOM) NOM=$v;; COMPLET) COMPLET=$v;; MACHINE) MACHINE=$v;; CLAVIER) CLAVIER=$v;; FUSEAU) FUSEAU=$v;; CONNEXION) CONNEXION=$v;; MDP) MDP=$v;; esac
+  done
+  lister | grep -qx "$DISQUE" || erreur "Disque refusé : $DISQUE"
+  nom_ok "$NOM" && nom_ok "$MACHINE" && [ -n "$MDP" ] && ! grep -q "^$NOM:" "$PASSWD" || erreur "Compte invalide."
+  [[ $FUSEAU =~ ^[A-Za-z_/+-]+$ ]] && [ -f "/usr/share/zoneinfo/$FUSEAU" ] || FUSEAU=
+  [[ $COMPLET != *[:,]* ]] || COMPLET=
+  [ -z "$CLAVIER" ] || /usr/local/sbin/givre-clavier "$CLAVIER" || true
+elif [ "${1:-}" = --auto ]; then
   AUTO=1; DISQUE=${2:-}; NOM=${3:-}; MACHINE=${4:-givre}; read -r MDP
   lister | grep -qx "$DISQUE" || erreur "Disque refusé : $DISQUE"
   nom_ok "$NOM" && nom_ok "$MACHINE" && [ -n "$MDP" ] || erreur "Paramètres invalides"
@@ -58,7 +88,7 @@ Sauvegarde tes fichiers avant de continuer." 17 70 || exit 0
     setxkbmap "${CL%%:*}" "$v" 2>/dev/null || true
   fi
   mapfile -t D < <(lister)
-  [ ${#D[@]} -gt 0 ] || erreur "Aucun disque d'au moins 10 Go n'a été trouvé."
+  [ ${#D[@]} -gt 0 ] || erreur "Aucun disque d'au moins 14 Go n'a été trouvé."
   M=(); for d in "${D[@]}"; do M+=("$d" "$(decrire "$d")"); done
   DISQUE=$(whiptail --title "$T" --menu "Disque à EFFACER :" 18 74 8 \
      "${M[@]}" 3>&1 1>&2 2>&3) || exit 0
@@ -98,7 +128,7 @@ copier() {
   while kill -0 $pid 2>/dev/null; do
     fait=$(df -k --output=used "$CIBLE" | tail -1)
     local pc=$((10 + fait * 65 / tot)); [ $pc -gt 75 ] && pc=75
-    [ $AUTO = 1 ] || avance $pc "Copie du système (quelques minutes)..."
+    avance $pc "Copie du système (quelques minutes)..."
     sleep 2
   done
   wait $pid
@@ -163,13 +193,15 @@ installer() {
   cp /etc/default/keyboard "$CIBLE/etc/default/keyboard"
   mkdir -p "$CIBLE/etc/X11/xorg.conf.d"
   cp /etc/X11/xorg.conf.d/00-keyboard.conf "$CIBLE/etc/X11/xorg.conf.d/" 2>/dev/null || true
-  rm -f "$CIBLE/etc/sudoers.d/givre-live" "$CIBLE/etc/lightdm/lightdm.conf.d/50-givre-live.conf" \
+  rm -f "$CIBLE/etc/sudoers.d/givre-live" "$CIBLE/etc/polkit-1/rules.d/49-givre-live.rules" "$CIBLE/etc/lightdm/lightdm.conf.d/50-givre-live.conf" \
         "$CIBLE/etc/xdg/autostart/givre-session-live.desktop" "$CIBLE/usr/share/applications/givre-installer.desktop" \
         "$CIBLE/etc/initramfs-tools/hooks/givre" "$CIBLE/etc/initramfs-tools/scripts/live-premount/givre-persistance"
   for p in dev dev/pts proc sys run; do mount --bind /$p "$CIBLE/$p"; done
   c() { chroot "$CIBLE" /usr/bin/env PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive "$@" >>"$JOURNAL" 2>&1; }
   c userdel -r live || true
-  c useradd -m -s /bin/bash "$NOM"
+  c useradd -m -s /bin/bash -c "$COMPLET" "$NOM"
+  if [ -n "$FUSEAU" ]; then echo "$FUSEAU" > "$CIBLE/etc/timezone"; ln -sf "/usr/share/zoneinfo/$FUSEAU" "$CIBLE/etc/localtime"; fi
+  if [ "$CONNEXION" = 1 ]; then printf '[Seat:*]\nautologin-user=%s\nautologin-user-timeout=0\n' "$NOM" > "$CIBLE/etc/lightdm/lightdm.conf.d/60-connexion-auto.conf"; fi
   printf '%s:%s\n' "$NOM" "$MDP" | chroot "$CIBLE" chpasswd >>"$JOURNAL" 2>&1
   for p in sudo adm audio video plugdev netdev bluetooth; do c adduser -q "$NOM" $p || true; done
   c systemctl disable givre-clavier.service givre-live.service || true
@@ -194,6 +226,7 @@ installer() {
     "$(blkid -s UUID -o value "$RAC")" > "$B/ubuntu/grub.cfg"
   c update-grub
   sync
+  c ufw --force enable || true
   avance 100 "Terminé."
 }
 if [ $AUTO = 1 ]; then ( installer ); R=$?

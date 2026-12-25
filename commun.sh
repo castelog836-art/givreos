@@ -1,11 +1,11 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=1.1
+VERSION=2.0
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
   # systeme
-  linux-image-generic linux-firmware-minimal linux-firmware-amd-graphics
+  linux-image-generic-hwe-24.04 linux-firmware-minimal linux-firmware-amd-graphics
   linux-firmware-intel-graphics linux-firmware-intel-wireless linux-firmware-broadcom-wireless
   linux-firmware-mediatek linux-firmware-realtek linux-firmware-qualcomm-wireless
   linux-firmware-marvell-wireless linux-firmware-misc firmware-sof-signed
@@ -32,7 +32,16 @@ PKGS=(
   pipewire pipewire-pulse wireplumber pipewire-alsa libspa-0.2-bluetooth pavucontrol alsa-utils
   # applications
   epiphany-browser gstreamer1.0-plugins-good gstreamer1.0-libav gstreamer1.0-plugins-bad
-  mousepad ristretto xarchiver evince galculator parole synaptic gnome-disk-utility
+  mousepad ristretto xarchiver evince galculator synaptic gnome-disk-utility
+  libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 libreoffice-l10n-fr hunspell-fr
+  gimp gimp-help-common vlc vlc-plugin-base vlc-l10n simplescreenrecorder keepassxc geany git
+  gnome-2048 gnome-mines quadrapassel aisleriot gnome-chess gnome-sudoku
+  # personnalisation et outils maison
+  python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91 python3-cairo python3-psutil librsvg2-common pkexec
+  apt-utils xcape plank conky-std xsnow picom redshift xfce4-clipman-plugin xfce4-screensaver libcanberra-gtk3-module sound-theme-freedesktop
+  # entretien, securite, materiel, jeu
+  timeshift gufw flatpak zram-tools earlyoom fwupd ubuntu-drivers-common gamemode mangohud
+  cups cups-filters system-config-printer simple-scan sane-airscan ipp-usb
   # machines virtuelles
   virtualbox-guest-utils virtualbox-guest-x11 open-vm-tools-desktop spice-vdagent qemu-guest-agent
 )
@@ -121,7 +130,9 @@ inroot sh -c '
   update-alternatives --set x-session-manager /usr/bin/startxfce4 >/dev/null 2>&1 || true
   update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth 300
   update-alternatives --set default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth
-  for t in hicolor GivreOS GivreOS-Base; do gtk-update-icon-cache -qf /usr/share/icons/$t || true; done
+  rm -f /etc/xdg/autostart/xscreensaver.desktop
+  [ ! -f /etc/default/zramswap ] || sed -i "s/^#\?PERCENT=.*/PERCENT=50/;s/^#\?ALGO=.*/ALGO=zstd/" /etc/default/zramswap
+  for t in hicolor GivreOS GivreOS-Base GivreOS-Clair; do gtk-update-icon-cache -qf /usr/share/icons/$t || true; done
   update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/GivreOS-Cursors/cursor.theme 200
   update-alternatives --set x-cursor-theme /usr/share/icons/GivreOS-Cursors/cursor.theme
   glib-compile-schemas /usr/share/glib-2.0/schemas
@@ -169,6 +180,9 @@ mcopy -i $W/efi.img "$SHIM" ::EFI/BOOT/BOOTX64.EFI
 mcopy -i $W/efi.img $G/x86_64-efi-signed/gcdx64.efi.signed ::EFI/BOOT/grubx64.efi
 mcopy -i $W/efi.img "$R/usr/lib/shim/mmx64.efi" ::EFI/BOOT/mmx64.efi
 mcopy -i $W/efi.img $W/bootia32.efi ::EFI/BOOT/BOOTIA32.EFI
+# copie lisible par Rufus et les outils qui recopient les fichiers sur la cle
+mkdir -p $D/EFI/BOOT; cp "$SHIM" $D/EFI/BOOT/BOOTX64.EFI; cp $G/x86_64-efi-signed/gcdx64.efi.signed $D/EFI/BOOT/grubx64.efi
+cp "$R/usr/lib/shim/mmx64.efi" $D/EFI/BOOT/mmx64.efi; cp $W/bootia32.efi $D/EFI/BOOT/BOOTIA32.EFI
 rm -f "$ISO"
 xorriso -as mkisofs -r -V GIVRE -J -joliet-long -o "$ISO" \
   --grub2-mbr $G/i386-pc/boot_hybrid.img -partition_offset 16 --mbr-force-bootable \

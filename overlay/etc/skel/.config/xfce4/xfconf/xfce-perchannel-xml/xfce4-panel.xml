@@ -34,8 +34,10 @@
         <value type="string" value="thunar.desktop"/>
         <value type="string" value="xfce4-terminal.desktop"/>
         <value type="string" value="org.xfce.mousepad.desktop"/>
-        <value type="string" value="org.xfce.Parole.desktop"/>
-        <value type="string" value="synaptic.desktop"/>
+        <value type="string" value="vlc.desktop"/>
+        <value type="string" value="libreoffice-writer.desktop"/>
+        <value type="string" value="givre-boutique.desktop"/>
+        <value type="string" value="givre-centre.desktop"/>
         <value type="string" value="xfce-settings-manager.desktop"/>
       </property>
     </property>

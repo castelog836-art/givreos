@@ -1,0 +1,7 @@
+[Sound Theme]
+Name=GivreOS
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

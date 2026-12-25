@@ -13,10 +13,13 @@ if [ ! -e "$k/default" ]; then
 fi
 xset s off -dpms
 # l'ecran ne s'eteint pas pendant une installation
+xfconf-query -c xfce4-screensaver -np /saver/enabled -t bool -s false
+xfconf-query -c xfce4-screensaver -np /lock/enabled -t bool -s false
+pkill -x xfce4-screensav
 xfconf-query -c xfce4-power-manager -np /xfce4-power-manager/dpms-enabled -t bool -s false
 xfconf-query -c xfce4-power-manager -np /xfce4-power-manager/blank-on-ac -t int -s 0
 
 # depuis un DVD ou une ISO (machine virtuelle), rien ne peut etre enregistre : proposer l'installation
 if grep -qw givre.installer /proc/cmdline || findmnt -rno SOURCE /run/live/medium | grep -q '^/dev/sr'; then
-  sleep 3; gio launch /usr/share/applications/givre-installer.desktop
+  sleep 3; givre-installateur >/dev/null 2>&1 &
 fi

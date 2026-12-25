@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Boutique GivreOS
+Comment=Installer des applis et des jeux
+Exec=givre-centre --page boutique
+Icon=system-software-install
+Categories=System;PackageManager;
+StartupNotify=true

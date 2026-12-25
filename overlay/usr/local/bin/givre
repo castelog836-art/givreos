@@ -1,0 +1,53 @@
+#!/bin/bash
+# givre : commande tout-en-un de GivreOS
+B=$'\e[1;36m'; b=$'\e[36m'; G=$'\e[1m'; N=$'\e[0m'; [ -t 1 ] || { B=; b=; G=; N=; }
+action() { if [ "$(id -u)" = 0 ]; then givre-action "$@"; else sudo /usr/local/sbin/givre-action "$@"; fi; }
+infos() {
+  . /etc/os-release
+  local up mem disk cpu gpu pk i=0
+  up=$(uptime -p | sed 's/^up //;s/minutes\?/min/;s/hours\?/h/;s/days\?/j/;s/weeks\?/sem/;s/,//g')
+  mem=$(LC_ALL=C free -m | awk '/^Mem/{printf "%.1f / %.1f Go",$3/1024,$2/1024}')
+  disk=$(df -h --output=used,size,pcent / | awk 'NR==2{print $1" / "$2" ("$3")"}')
+  cpu=$(sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1 | sed 's/(R)\|(TM)\|CPU //g;s/  */ /g')
+  gpu=$(lspci 2>/dev/null | sed -n 's/.*\(VGA\|3D\).*: //p' | head -1 | cut -c1-46)
+  pk=$(dpkg-query -f . -W 2>/dev/null | wc -c)
+  local L=("${B}${USER:-root}${N}@${B}$(hostname)${N}" "${b}-------------------------${N}" "${G}Système${N}   $PRETTY_NAME" "${G}Noyau${N}     $(uname -r)" "${G}Allumé${N}    $up" \
+    "${G}Bureau${N}    ${XDG_CURRENT_DESKTOP:-console}" "${G}Processeur${N} $cpu" "${G}Graphique${N} ${gpu:-inconnu}" "${G}Mémoire${N}   $mem" "${G}Disque${N}    $disk" "${G}Paquets${N}   $pk")
+  local A=('         *         ' '    \    |    /    ' '     \. \|/ ./     ' '  \.__\ \|/ /__./  ' '      \ \|/ /      ' ' *-----  -*-  -----* ' '      / /|\ \      ' '  /'"'"'--/ /|\ \--'"'"'\  ' '     /'"'"' /|\ '"'"'\     ' '    /    |    \    ' '         *         ')
+  echo; for ((i=0;i<11;i++)); do printf '%s%-24s%s %s\n' "$b" "${A[i]}" "$N" "${L[i]:-}"; done; echo
+}
+case ${1:-infos} in
+  infos) infos;;
+  maj|nettoyer|pilotes) action "$1";;
+  installer|retirer) [ -n "${2:-}" ] || { echo "Usage : givre $1 <appli>"; exit 1; }
+    if grep -q "\"id\": \"$2\"" /usr/share/givre/catalogue.json; then action "$1" "$2"
+    elif [ "$1" = installer ]; then sudo apt-get install "${@:2}"; else sudo apt-get remove "${@:2}"; fi;;
+  boutique) python3 -c 'import json
+c=None
+for a in json.load(open("/usr/share/givre/catalogue.json")):
+    if a["cat"]!=c: c=a["cat"]; print(f"\n\033[1;36m{c}\033[0m")
+    print("  %-15s %s : %s" % (a["id"],a["nom"],a["desc"]))'  ;;
+  chercher) apt-cache search -- "${2:?Que faut-il chercher ?}";;
+  parefeu) action parefeu "${2:-etat}";;
+  theme|fond|disposition|neige|widget|transparence|nuit|sons) python3 /usr/lib/givre/reglages.py "$@";;
+  centre) givre-centre >/dev/null 2>&1 & ;;
+  *) cat <<EOF
+${B}givre${N} : la commande de GivreOS
+
+  ${G}infos${N}                   résumé de l'ordinateur
+  ${G}maj${N}                     met à jour le système et les applis
+  ${G}boutique${N}                liste les applis proposées
+  ${G}installer${N} <appli>       installe une appli (ex. : givre installer steam)
+  ${G}retirer${N} <appli>         désinstalle une appli
+  ${G}chercher${N} <mot>          cherche un paquet
+  ${G}pilotes${N}                 installe les pilotes recommandés (NVIDIA...)
+  ${G}nettoyer${N}                libère de la place
+  ${G}parefeu${N} on|off          active ou coupe le pare-feu
+  ${G}theme${N} <nom>             glace, aurore, amethyste, corail, soleil, clair
+  ${G}disposition${N} <nom>       classique, dock, minimal
+  ${G}neige${N} on|off            fait neiger sur le bureau
+  ${G}widget${N}, ${G}transparence${N}, ${G}nuit${N}, ${G}sons${N}  on|off
+  ${G}centre${N}                  ouvre le Centre GivreOS
+EOF
+  ;;
+esac
