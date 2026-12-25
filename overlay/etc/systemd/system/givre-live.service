@@ -10,7 +10,7 @@ Before=display-manager.service
 Type=oneshot
 ExecStart=/usr/sbin/sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
 # le noyau vient de la cle : ne pas le mettre a jour dans l'espace enregistre
-ExecStart=-/usr/bin/apt-mark hold linux-image-generic
+ExecStart=-/usr/bin/apt-mark hold linux-image-generic-hwe-24.04
 
 [Install]
 WantedBy=multi-user.target

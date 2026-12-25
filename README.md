@@ -1,4 +1,4 @@
-# GivreOS 2.0
+# GivreOS 3.0
 
 Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
@@ -6,33 +6,42 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (1,4 Go) en un seul fichier.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (3,3 Go) en un seul fichier.
 
-Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble.
+Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (6,6 Go libres nécessaires).
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `ff30c06063949456502145de51e914dd14eccc8eff322c37c80b12f4c6ad77ae`
+SHA-256 : `a1e45834d20e5bb3f7983fa350e47907bb34cd37413d9903fd5f4f10e97a6355`
 
-## Nouveautés de la version 2.0
+## Nouveautés de la version 3.0
 
-- **Installateur graphique** : clavier, fuseau, disque, compte, progression.
-- **Centre GivreOS** : 6 thèmes, 8 fonds d'écran, 3 dispositions (classique, dock, minimal), neige, widget, flou, lumière nocturne, sons.
-- **Boutique** : 61 applis en un clic (Steam, Discord, Firefox, Blender, Prism Launcher...), depuis Ubuntu ou Flathub.
-- **Entretien** : mises à jour, nettoyage, pilotes NVIDIA, sauvegardes Timeshift, pare-feu actif par défaut.
-- **Logiciels inclus** : LibreOffice, GIMP, VLC, Geany, KeePassXC, enregistreur d'écran, scanner, imprimantes, jeux.
-- **Descente givrée** : un petit jeu de ski créé pour GivreOS.
-- **Commande `givre`** : `givre maj`, `givre installer steam`, `givre neige on`, `givre aide`...
-- Noyau Linux 7.0, mémoire compressée (zram), mode jeu (GameMode, MangoHud).
+- **Cinq intros animées avec musique** à l'ouverture de la session : Cristal, Aurore, Vitesse, Rétro et Chalet. Tu peux aussi mettre ta propre vidéo, ou les couper.
+- **Démarrage animé** : cristal qui grandit sous la neige, et menu de démarrage illustré.
+- **Fonds d'écran animés** et écran de veille assorti, fond qui suit l'heure du jour.
+- **Visite de bienvenue** et guide hors connexion.
+- **Applis maison** : Ambiance (sons naturels, six musiques, minuteur), Notes, Météo.
+- **Jeux maison** : Hockey sur glace (seul ou à deux), Casse-glace, Mémoire de glace, Descente givrée.
+- **Déjà installés** : Blender, Krita, GIMP, Inkscape, Kdenlive, OBS, Audacity, LMMS, darktable, Godot, LibreOffice, VLC, Wine, Java, Node.js, compilateurs C et C++.
+- **Jeux inclus** : SuperTuxKart, Extreme Tux Racer, Luanti, OpenTTD, X-Moto, Neverball, GCompris, échecs, sudoku...
+- Polices pour presque toutes les langues, et micrologiciels NVIDIA.
+
+![Choix de l'intro](givreos-centre.png)
+
+## Aussi dans GivreOS
+
+- **Installateur graphique** en cinq écrans.
+- **Centre GivreOS** : 6 thèmes, 8 fonds d'écran, 3 dispositions, neige, horloge, flou, lumière nocturne, sons.
+- **Boutique** : 61 applis en un clic, depuis Ubuntu ou Flathub.
+- **Entretien** : mises à jour, nettoyage, pilotes, sauvegardes Timeshift, pare-feu actif par défaut.
+- **Commande `givre`** : `givre aide` liste tout.
 
 Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (terminal), Win+L (verrouiller), Win+flèches (ranger les fenêtres).
 
-![Centre GivreOS](givreos-centre.png)
-
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
-1. Crée une VM **Linux / Ubuntu (64-bit)** : 2 Go de RAM au minimum (4 conseillés), disque virtuel de 20 Go.
-2. Choisis `givreos-2.0-amd64.iso` comme DVD et démarre.
+1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 40 Go.
+2. Choisis `givreos-3.0-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.
@@ -43,7 +52,7 @@ Un Mac M1 ou plus récent ne peut pas lancer cette version (processeur ARM).
 
 ## Sur une clé USB
 
-Il faut une clé d'au moins 8 Go. **Tout son contenu sera effacé.**
+Il faut une clé d'au moins 16 Go. **Tout son contenu sera effacé.**
 
 1. Écris l'ISO avec [balenaEtcher](https://etcher.balena.io), ou Rufus en mode **Image DD**.
 2. Démarre l'ordinateur sur la clé (touche F12, F11, F9 ou Échap ; touche Option sur un Mac).

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Casse-glace
+Comment=Brise tous les blocs
+Exec=givre-jeux casse
+Icon=applications-games
+Categories=Game;ArcadeGame;

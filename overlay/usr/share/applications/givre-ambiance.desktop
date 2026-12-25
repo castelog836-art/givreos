@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ambiance
+Comment=Sons naturels, musique et minuteur
+Exec=givre-ambiance
+Icon=audio-headphones
+Categories=AudioVideo;Audio;

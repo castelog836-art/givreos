@@ -11,7 +11,10 @@ THEMES = {  # nom : (theme GTK, titre, accent, accent clair, fond panneau)
     'soleil': ('GivreOS-Soleil', 'Soleil', '#a8690f', '#ffd27a', (.13, .09, .045)),
     'clair': ('GivreOS-Clair', 'Clair', '#1f78b0', '#1f78b0', (.05, .12, .20)),
 }
-DEFAUT = dict(theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, transparence=False, nuit=False, sons=True, bienvenue=False)
+INTROS = '/usr/share/givre/intros'; ANIMES = '/usr/share/givre/fonds-animes'
+LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'surprise': 'Surprise', 'aucune': 'Aucune'}
+LISTE_ANIMES = {'aucun': 'Aucun', 'neige-de-nuit': 'Neige de nuit', 'aurore': 'Aurore vivante', 'neige-de-jour': 'Neige de jour', 'neige-violette': 'Neige violette'}
+DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, transparence=False, nuit=False, sons=True, bienvenue=False)
 def lire():
     try: return {**DEFAUT, **json.load(open(CONF))}
     except (OSError, ValueError): return dict(DEFAUT)
@@ -99,7 +102,18 @@ def jouer(nom):
     f = f'/usr/share/sounds/givre/stereo/{nom}.wav'
     for l in ('pw-play', 'paplay', 'aplay'):
         if shutil.which(l): lancer(l, f); return
-BASCULES = dict(neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
+def intro(nom):
+    ecrire(intro=nom)
+def fond_anime(nom):
+    run('pkill', '-u', str(os.getuid()), '-f', '^/usr/bin/python3 /usr/lib/givre/video.py fond'); ecrire(fond_anime=nom)
+    if nom != 'aucun': lancer('/usr/bin/python3', '/usr/lib/givre/video.py', 'fond')
+def selon_heure():
+    h = time.localtime().tm_hour; return 'aube.jpg' if 6 <= h < 9 else 'plein-jour.jpg' if 9 <= h < 17 else 'lac-du-soir.jpg' if 17 <= h < 20 else 'givre.png' if 20 <= h < 23 else 'pleine-lune.jpg'
+def heure(on):
+    """Fond d'ecran qui suit l'heure du jour."""
+    ecrire(heure=on)
+    if on: fond(selon_heure())
+BASCULES = dict(heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
 def session():
     """Au debut de la session : relance ce que l'utilisateur a active."""
     c = lire(); lancer('xcape', '-e', 'Super_L=Alt_L|F1')
@@ -108,16 +122,23 @@ def session():
     if c['disposition'] == 'dock': lancer('plank')
     for n in ('transparence', 'neige', 'widget', 'nuit'):
         if c[n]: BASCULES[n](True)
+    if c['fond_anime'] != 'aucun': fond_anime(c['fond_anime'])
     live = 'boot=live' in open('/proc/cmdline').read()
-    if not c['bienvenue'] and not live: ecrire(bienvenue=True); time.sleep(2); lancer('givre-centre')
+    if not c['bienvenue'] and not live: ecrire(bienvenue=True); time.sleep(2); lancer('givre-bienvenue')
+    while True:   # une petite tache de fond : le fond qui suit l'heure
+        time.sleep(600); c = lire()
+        if c['heure'] and os.path.basename(c['fond']) != selon_heure(): fond(selon_heure())
 def main(a):
     if a == ['session']: return session()
     k, v = (a + ['', ''])[:2]
     if k == 'theme' and v in THEMES: theme(v)
     elif k == 'fond' and v: fond(v)
     elif k == 'disposition' and v in ('classique', 'dock', 'minimal'): disposition(v)
+    elif k == 'intro' and v == 'voir': lancer('/usr/bin/python3', '/usr/lib/givre/video.py', 'intro', '--forcer')
+    elif k == 'intro' and (v in LISTE_INTROS or os.path.isfile(v)): intro(os.path.abspath(v) if os.path.isfile(v) else v)
+    elif k == 'anime' and v in LISTE_ANIMES: fond_anime(v)
     elif k in BASCULES and v in ('on', 'off'): BASCULES[k](v == 'on')
     else:
-        aide = {'theme': ', '.join(THEMES), 'fond': ', '.join(sorted(os.listdir(FONDS))), 'disposition': 'classique, dock, minimal'}
+        aide = {'theme': ', '.join(THEMES), 'fond': ', '.join(sorted(os.listdir(FONDS))), 'disposition': 'classique, dock, minimal', 'intro': ', '.join(LISTE_INTROS) + ', voir, ou un fichier vidéo', 'anime': ', '.join(LISTE_ANIMES)}
         raise SystemExit(f'Valeurs possibles pour {k} : {aide.get(k, "on, off")}')
 if __name__ == '__main__': main(sys.argv[1:])

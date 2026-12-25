@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hockey sur glace
+Comment=Seul ou à deux
+Exec=givre-jeux hockey
+Icon=applications-games
+Categories=Game;ArcadeGame;

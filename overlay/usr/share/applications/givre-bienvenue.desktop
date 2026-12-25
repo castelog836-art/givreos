@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Visite de GivreOS
+Comment=Réglages rapides et repères
+Exec=givre-bienvenue
+Icon=givre
+Categories=System;

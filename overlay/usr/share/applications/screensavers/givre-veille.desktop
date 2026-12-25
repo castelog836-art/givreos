@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GivreOS
+Comment=Neige et aurores animées
+Exec=/usr/bin/python3 /usr/lib/givre/video.py veille
+Icon=givre
+Categories=Screensaver;
+OnlyShowIn=XFCE;
+TryExec=mpv

@@ -29,7 +29,7 @@ for a in json.load(open("/usr/share/givre/catalogue.json")):
     print("  %-15s %s : %s" % (a["id"],a["nom"],a["desc"]))'  ;;
   chercher) apt-cache search -- "${2:?Que faut-il chercher ?}";;
   parefeu) action parefeu "${2:-etat}";;
-  theme|fond|disposition|neige|widget|transparence|nuit|sons) python3 /usr/lib/givre/reglages.py "$@";;
+  theme|fond|disposition|intro|anime|heure|neige|widget|transparence|nuit|sons) python3 /usr/lib/givre/reglages.py "$@";;
   centre) givre-centre >/dev/null 2>&1 & ;;
   *) cat <<EOF
 ${B}givre${N} : la commande de GivreOS
@@ -45,6 +45,9 @@ ${B}givre${N} : la commande de GivreOS
   ${G}parefeu${N} on|off          active ou coupe le pare-feu
   ${G}theme${N} <nom>             glace, aurore, amethyste, corail, soleil, clair
   ${G}disposition${N} <nom>       classique, dock, minimal
+  ${G}intro${N} <nom>             cristal, aurore, vitesse, retro, chalet, surprise, aucune, voir
+  ${G}anime${N} <nom>             fond animé : neige-de-nuit, aurore, neige-de-jour, neige-violette, aucun
+  ${G}heure${N} on|off            fond d'écran qui suit l'heure du jour
   ${G}neige${N} on|off            fait neiger sur le bureau
   ${G}widget${N}, ${G}transparence${N}, ${G}nuit${N}, ${G}sons${N}  on|off
   ${G}centre${N}                  ouvre le Centre GivreOS

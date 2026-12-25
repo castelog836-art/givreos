@@ -36,7 +36,7 @@ class Centre(Gtk.Window):
         p = Gtk.CssProvider(); p.load_from_data(CSS); Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, 600)
         s.pile = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE); s.liste = Gtk.ListBox(); s.liste.get_style_context().add_class('lateral')
         s.liste.set_size_request(210, -1); s.noms = []
-        for nom, titre, ic, f in (('accueil', 'Accueil', 'givre', s.accueil), ('apparence', 'Apparence', 'preferences-desktop-wallpaper', s.apparence), ('effets', 'Effets', 'preferences-desktop-theme', s.effets),
+        for nom, titre, ic, f in (('accueil', 'Accueil', 'givre', s.accueil), ('apparence', 'Apparence', 'preferences-desktop-wallpaper', s.apparence), ('intros', 'Intros', 'multimedia-video-player', s.intros), ('effets', 'Effets', 'preferences-desktop-theme', s.effets),
                                ('boutique', 'Boutique', 'system-software-install', s.boutique), ('entretien', 'Entretien', 'systemsettings', s.entretien)):
             b = boite(False, 12); b.pack_start(icone(ic, 24), False, False, 0); b.pack_start(texte(titre), True, True, 0); s.liste.add(b)
             c = f(); c.set_border_width(26)
@@ -87,7 +87,7 @@ class Centre(Gtk.Window):
         q.pack_start(texte(v + (' (session d\'essai)' if LIVE else ''), 'sous'), False, False, 0); t.pack_start(q, True, True, 0); b.pack_start(t, False, False, 0)
         g = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True)
         cs = [('preferences-desktop-wallpaper', 'Personnaliser', 'Thèmes, fonds et dock', lambda *_: s.aller('apparence')), ('system-software-install', 'Installer des applis', 'Jeux, création, musique...', lambda *_: s.aller('boutique')),
-              ('system-software-update', 'Mettre à jour', 'Système et applis', lambda *_: s.action('Mise à jour', ['maj'])), ('applications-games', 'Jouer', 'Descente givrée', lambda *_: R.lancer('givre-descente'))]
+              ('system-software-update', 'Mettre à jour', 'Système et applis', lambda *_: s.action('Mise à jour', ['maj'])), ('applications-games', 'Jouer', 'Trois jeux de glace et plus', lambda *_: R.lancer('givre-jeux'))]
         if LIVE: cs[2] = ('givre', 'Installer GivreOS', 'Sur un disque', lambda *_: R.lancer('givre-installateur'))
         for i, (ic, a, d, f) in enumerate(cs):
             x = boite(False, 14, border_width=8); x.pack_start(icone(ic, 44), False, False, 0); y = boite(True, 2, valign=Gtk.Align.CENTER); y.pack_start(texte(a), False, False, 0); y.pack_start(texte(d, 'sous'), False, False, 0); x.pack_start(y, True, True, 0)
@@ -134,6 +134,24 @@ class Centre(Gtk.Window):
                 c.fill()
             a.connect('draw', des); return a
         b.pack_start(s.groupe([('classique', 'Classique'), ('dock', 'Dock'), ('minimal', 'Minimal')], 'disposition', R.disposition, plan, 150), False, False, 0); return b
+    def intros(s):
+        b = boite(True, 14); l = boite(False, 12); l.pack_start(texte('Intro de démarrage', 'titre'), True, True, 0)
+        for t, f in (('Ma vidéo...', s.ma_video), ('Voir', lambda *_: R.lancer('/usr/bin/python3', '/usr/lib/givre/video.py', 'intro', '--forcer'))): k = Gtk.Button(label=t); k.connect('clicked', f); l.pack_end(k, False, False, 0)
+        b.pack_start(l, False, False, 0); b.pack_start(texte("Elle se joue à l'ouverture de la session. N'importe quelle touche la passe.", 'sous'), False, False, 0)
+        def mini(d):
+            def f(n):
+                p = f'{d}/{n}.jpg'
+                if os.path.exists(p): return Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(p, 160, 90, False))
+                i = icone('media-playlist-shuffle' if n == 'surprise' else 'process-stop', 44); i.set_size_request(160, 90); return i
+            return f
+        b.pack_start(s.groupe(list(R.LISTE_INTROS.items()), 'intro', R.intro, mini(R.INTROS), 160), False, False, 0)
+        q = Gtk.CheckButton(label='Seulement à la première ouverture de session', active=s.conf['intro_quand'] == 'premiere'); q.connect('toggled', lambda w: R.ecrire(intro_quand='premiere' if w.get_active() else 'toujours')); b.pack_start(q, False, False, 0)
+        b.pack_start(texte("Fond d'écran animé", 'titre'), False, False, 8); b.pack_start(texte('Il cache les icônes du bureau et consomme plus de batterie.', 'sous'), False, False, 0)
+        b.pack_start(s.groupe(list(R.LISTE_ANIMES.items()), 'fond_anime', R.fond_anime, mini(R.ANIMES), 160), False, False, 0); return b
+    def ma_video(s, *_):
+        d = Gtk.FileChooserDialog(title='Choisir une vidéo (30 secondes au plus)', transient_for=s, action=Gtk.FileChooserAction.OPEN); d.add_buttons('Annuler', Gtk.ResponseType.CANCEL, 'Utiliser', Gtk.ResponseType.OK); f = Gtk.FileFilter(); f.set_name('Vidéos'); f.add_mime_type('video/*'); d.add_filter(f)
+        if d.run() == Gtk.ResponseType.OK: R.intro(d.get_filename())
+        d.destroy()
     def image(s, *_):
         d = Gtk.FileChooserDialog(title='Choisir une image', transient_for=s, action=Gtk.FileChooserAction.OPEN); d.add_buttons('Annuler', Gtk.ResponseType.CANCEL, 'Utiliser', Gtk.ResponseType.OK)
         f = Gtk.FileFilter(); f.set_name('Images'); f.add_pixbuf_formats(); d.add_filter(f)
@@ -141,7 +159,7 @@ class Centre(Gtk.Window):
         d.destroy()
     def effets(s):
         b = boite(True, 12); b.pack_start(texte('Effets', 'titre'), False, False, 0)
-        for cle, ic, t, d in (('neige', 'weather-snow', 'Neige', 'Des flocons tombent sur le bureau et se posent sur les fenêtres.'), ('widget', 'accessories-clock', 'Horloge et système sur le bureau', 'Heure, date, processeur, mémoire et disque.'),
+        for cle, ic, t, d in (('heure', 'accessories-clock', "Fond selon l'heure", 'Aube, jour, soir et nuit : le fond change au fil de la journée.'), ('neige', 'weather-snow', 'Neige', 'Des flocons tombent sur le bureau et se posent sur les fenêtres.'), ('widget', 'accessories-clock', 'Horloge et système sur le bureau', 'Heure, date, processeur, mémoire et disque.'),
                               ('transparence', 'view-visible', 'Flou et animations', 'Ombres douces, fondus et flou derrière les fenêtres. À éviter sur un vieux PC ou en machine virtuelle.'),
                               ('nuit', 'weather-moon', 'Lumière nocturne', "Couleurs plus chaudes le soir pour reposer les yeux."), ('sons', 'audio-volume-high', 'Sons GivreOS', "Sons de cristal à l'ouverture de session et pour les alertes.")):
             i = Gtk.Switch(active=s.conf[cle], valign=Gtk.Align.CENTER)
@@ -193,4 +211,4 @@ class Centre(Gtk.Window):
         b.pack_start(c, False, False, 0); l('drive-harddisk', 'Disques', 'État de santé, formatage et clés USB.', 'Ouvrir', lambda *_: R.lancer('gnome-disks')); l('utilities-system-monitor', 'Processus', 'Voir et arrêter ce qui ralentit le PC.', 'Ouvrir', lambda *_: R.lancer('xfce4-taskmanager')); return b
 if __name__ == '__main__':
     GLib.set_prgname('givre-centre'); a = sys.argv[1:]; p = a[1] if len(a) > 1 and a[0] == '--page' else 'accueil'
-    Centre(p if p in ('accueil', 'apparence', 'effets', 'boutique', 'entretien') else 'accueil'); Gtk.main()
+    Centre(p if p in ('accueil', 'apparence', 'intros', 'effets', 'boutique', 'entretien') else 'accueil'); Gtk.main()

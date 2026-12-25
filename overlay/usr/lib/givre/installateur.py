@@ -28,7 +28,7 @@ class Installateur(Gtk.Window):
         if i == 2: s.disques()
         if i == 4: s.resume()
     def p_debut(s):
-        b = s.tete('givre', 'Installer GivreOS', 'Quelques questions, puis une dizaine de minutes de copie.')
+        b = s.tete('givre', 'Installer GivreOS', 'Quelques questions, puis dix à vingt minutes de copie.')
         for ic, t in (('drive-harddisk', "GivreOS occupe un disque entier : interne, virtuel ou clé USB. Tout ce qu'il contient sera effacé."), ('dialog-warning', "L'installation à côté de Windows ou de macOS n'est pas prise en charge."), ('document-save', 'Sauvegarde tes fichiers importants avant de continuer.')):
             h = boite(False, 14); h.get_style_context().add_class('carte'); h.pack_start(icone(ic, 32), False, False, 0); h.pack_start(texte(t), True, True, 0); b.pack_start(h, False, False, 0)
         return b
@@ -53,7 +53,7 @@ class Installateur(Gtk.Window):
             r = Gtk.RadioButton.new_from_widget(g); g = g or r; x = boite(False, 14, border_width=8); x.pack_start(icone('drive-removable-media' if d['usb'] else 'drive-harddisk', 40), False, False, 0); y = boite(True, 2); y.pack_start(texte(f'{d["modele"] or "Disque"}, {d["taille"]}'), False, False, 0)
             y.pack_start(texte(d['nom'] + (' (USB)' if d['usb'] else '') + (', contient : ' + d['contenu'] if d['contenu'] else ', vide'), 'sous'), False, False, 0); x.pack_start(y, True, True, 0); r.add(x); r.d = d; r.get_style_context().add_class('carte'); r.connect('toggled', lambda w: w.get_active() and s.prendre(w.d)); s.dl.pack_start(r, False, False, 0)
         if ds: s.prendre(ds[0])
-        else: s.dl.pack_start(texte("Aucun disque d'au moins 14 Go n'a été trouvé. Dans une machine virtuelle, ajoute un disque de 20 Go."), False, False, 0); s.suiv.set_sensitive(False)
+        else: s.dl.pack_start(texte("Aucun disque d'au moins 22 Go n'a été trouvé. Dans une machine virtuelle, ajoute un disque de 40 Go."), False, False, 0); s.suiv.set_sensitive(False)
         s.dl.show_all()
     def prendre(s, d): s.choix = d
     def p_compte(s):
