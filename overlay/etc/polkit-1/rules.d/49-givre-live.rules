@@ -1,0 +1,4 @@
+// Session live sans mot de passe. Ce fichier est supprime a l'installation.
+polkit.addRule(function(action, subject) {
+  if (subject.user == "live" && subject.local && subject.active) return polkit.Result.YES;
+});

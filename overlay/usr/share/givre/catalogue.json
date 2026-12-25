@@ -1,0 +1,618 @@
+[
+ {
+  "id": "firefox",
+  "nom": "Firefox",
+  "desc": "Le navigateur libre de Mozilla",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "org.mozilla.firefox"
+  ]
+ },
+ {
+  "id": "chromium",
+  "nom": "Chromium",
+  "desc": "Navigateur rapide, base de Chrome",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "org.chromium.Chromium"
+  ]
+ },
+ {
+  "id": "thunderbird",
+  "nom": "Thunderbird",
+  "desc": "Courriel, agenda et contacts",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "org.mozilla.Thunderbird"
+  ]
+ },
+ {
+  "id": "discord",
+  "nom": "Discord",
+  "desc": "Discussions et vocal entre amis",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "com.discordapp.Discord"
+  ]
+ },
+ {
+  "id": "telegram",
+  "nom": "Telegram",
+  "desc": "Messagerie rapide",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "org.telegram.desktop"
+  ]
+ },
+ {
+  "id": "signal",
+  "nom": "Signal",
+  "desc": "Messagerie chiffrée",
+  "cat": "Internet",
+  "type": "flatpak",
+  "paquets": [
+   "org.signal.Signal"
+  ]
+ },
+ {
+  "id": "transmission",
+  "nom": "Transmission",
+  "desc": "Téléchargement de torrents",
+  "cat": "Internet",
+  "type": "apt",
+  "paquets": [
+   "transmission-gtk"
+  ]
+ },
+ {
+  "id": "filezilla",
+  "nom": "FileZilla",
+  "desc": "Transfert de fichiers FTP",
+  "cat": "Internet",
+  "type": "apt",
+  "paquets": [
+   "filezilla"
+  ]
+ },
+ {
+  "id": "remmina",
+  "nom": "Remmina",
+  "desc": "Bureau à distance",
+  "cat": "Internet",
+  "type": "apt",
+  "paquets": [
+   "remmina"
+  ]
+ },
+ {
+  "id": "steam",
+  "nom": "Steam",
+  "desc": "La plus grande boutique de jeux PC",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "com.valvesoftware.Steam"
+  ]
+ },
+ {
+  "id": "heroic",
+  "nom": "Heroic",
+  "desc": "Jeux Epic Games et GOG",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "com.heroicgameslauncher.hgl"
+  ]
+ },
+ {
+  "id": "lutris",
+  "nom": "Lutris",
+  "desc": "Tous tes jeux au même endroit",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "net.lutris.Lutris"
+  ]
+ },
+ {
+  "id": "prism",
+  "nom": "Prism Launcher",
+  "desc": "Lanceur Minecraft avec mods",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "org.prismlauncher.PrismLauncher"
+  ]
+ },
+ {
+  "id": "bottles",
+  "nom": "Bottles",
+  "desc": "Lance des logiciels Windows",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "com.usebottles.bottles"
+  ]
+ },
+ {
+  "id": "supertuxkart",
+  "nom": "SuperTuxKart",
+  "desc": "Course de karts en 3D",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "supertuxkart"
+  ]
+ },
+ {
+  "id": "supertux",
+  "nom": "SuperTux",
+  "desc": "Jeu de plateforme avec Tux",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "supertux"
+  ]
+ },
+ {
+  "id": "extremetux",
+  "nom": "Extreme Tux Racer",
+  "desc": "Descente à toute vitesse sur la glace",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "extremetuxracer"
+  ]
+ },
+ {
+  "id": "luanti",
+  "nom": "Luanti",
+  "desc": "Monde de blocs libre (ex-Minetest)",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "minetest"
+  ]
+ },
+ {
+  "id": "wesnoth",
+  "nom": "Battle for Wesnoth",
+  "desc": "Stratégie fantastique au tour par tour",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "wesnoth"
+  ]
+ },
+ {
+  "id": "openttd",
+  "nom": "OpenTTD",
+  "desc": "Bâtis ton empire de transports",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "openttd"
+  ]
+ },
+ {
+  "id": "xonotic",
+  "nom": "Xonotic",
+  "desc": "Jeu de tir rapide en arène",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "org.xonotic.Xonotic"
+  ]
+ },
+ {
+  "id": "zeroad",
+  "nom": "0 A.D.",
+  "desc": "Stratégie historique en temps réel",
+  "cat": "Jeux",
+  "type": "apt",
+  "paquets": [
+   "0ad"
+  ]
+ },
+ {
+  "id": "retroarch",
+  "nom": "RetroArch",
+  "desc": "Émulateur multi-consoles",
+  "cat": "Jeux",
+  "type": "flatpak",
+  "paquets": [
+   "org.libretro.RetroArch"
+  ]
+ },
+ {
+  "id": "inkscape",
+  "nom": "Inkscape",
+  "desc": "Dessin vectoriel et logos",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "inkscape"
+  ]
+ },
+ {
+  "id": "krita",
+  "nom": "Krita",
+  "desc": "Peinture numérique",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "krita"
+  ]
+ },
+ {
+  "id": "blender",
+  "nom": "Blender",
+  "desc": "Modélisation et animation 3D",
+  "cat": "Création",
+  "type": "flatpak",
+  "paquets": [
+   "org.blender.Blender"
+  ]
+ },
+ {
+  "id": "blockbench",
+  "nom": "Blockbench",
+  "desc": "Modèles 3D pour Minecraft",
+  "cat": "Création",
+  "type": "flatpak",
+  "paquets": [
+   "net.blockbench.Blockbench"
+  ]
+ },
+ {
+  "id": "darktable",
+  "nom": "darktable",
+  "desc": "Développement de photos",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "darktable"
+  ]
+ },
+ {
+  "id": "audacity",
+  "nom": "Audacity",
+  "desc": "Enregistrement et montage audio",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "audacity"
+  ]
+ },
+ {
+  "id": "lmms",
+  "nom": "LMMS",
+  "desc": "Composition de musique",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "lmms"
+  ]
+ },
+ {
+  "id": "kdenlive",
+  "nom": "Kdenlive",
+  "desc": "Montage vidéo",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "kdenlive"
+  ]
+ },
+ {
+  "id": "obs",
+  "nom": "OBS Studio",
+  "desc": "Enregistrement et diffusion en direct",
+  "cat": "Création",
+  "type": "apt",
+  "paquets": [
+   "obs-studio"
+  ]
+ },
+ {
+  "id": "godot",
+  "nom": "Godot",
+  "desc": "Moteur de jeux 2D et 3D",
+  "cat": "Création",
+  "type": "flatpak",
+  "paquets": [
+   "org.godotengine.Godot"
+  ]
+ },
+ {
+  "id": "vscodium",
+  "nom": "VSCodium",
+  "desc": "VS Code sans télémétrie",
+  "cat": "Développement",
+  "type": "flatpak",
+  "paquets": [
+   "com.vscodium.codium"
+  ]
+ },
+ {
+  "id": "vscode",
+  "nom": "Visual Studio Code",
+  "desc": "L'éditeur de Microsoft",
+  "cat": "Développement",
+  "type": "flatpak",
+  "paquets": [
+   "com.visualstudio.code"
+  ]
+ },
+ {
+  "id": "outils-c",
+  "nom": "Compilateurs C et C++",
+  "desc": "GCC, G++, Make et GDB",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "build-essential",
+   "gdb",
+   "cmake"
+  ]
+ },
+ {
+  "id": "java",
+  "nom": "Java 21",
+  "desc": "Kit de développement Java",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "openjdk-21-jdk"
+  ]
+ },
+ {
+  "id": "node",
+  "nom": "Node.js",
+  "desc": "JavaScript côté serveur",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "nodejs",
+   "npm"
+  ]
+ },
+ {
+  "id": "python-dev",
+  "nom": "Python complet",
+  "desc": "pip, venv et IDLE",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "python3-pip",
+   "python3-venv",
+   "idle3"
+  ]
+ },
+ {
+  "id": "arduino",
+  "nom": "Arduino IDE",
+  "desc": "Programmation de cartes Arduino",
+  "cat": "Développement",
+  "type": "flatpak",
+  "paquets": [
+   "cc.arduino.IDE2"
+  ]
+ },
+ {
+  "id": "docker",
+  "nom": "Docker",
+  "desc": "Conteneurs",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "docker.io"
+  ]
+ },
+ {
+  "id": "qemu",
+  "nom": "Machines virtuelles",
+  "desc": "Virt-manager et QEMU",
+  "cat": "Développement",
+  "type": "apt",
+  "paquets": [
+   "virt-manager",
+   "qemu-system-x86"
+  ]
+ },
+ {
+  "id": "spotify",
+  "nom": "Spotify",
+  "desc": "Musique en streaming",
+  "cat": "Multimédia",
+  "type": "flatpak",
+  "paquets": [
+   "com.spotify.Client"
+  ]
+ },
+ {
+  "id": "strawberry",
+  "nom": "Strawberry",
+  "desc": "Lecteur et bibliothèque musicale",
+  "cat": "Multimédia",
+  "type": "apt",
+  "paquets": [
+   "strawberry"
+  ]
+ },
+ {
+  "id": "mpv",
+  "nom": "mpv",
+  "desc": "Lecteur vidéo léger",
+  "cat": "Multimédia",
+  "type": "apt",
+  "paquets": [
+   "mpv"
+  ]
+ },
+ {
+  "id": "handbrake",
+  "nom": "HandBrake",
+  "desc": "Conversion de vidéos",
+  "cat": "Multimédia",
+  "type": "apt",
+  "paquets": [
+   "handbrake"
+  ]
+ },
+ {
+  "id": "kodi",
+  "nom": "Kodi",
+  "desc": "Centre multimédia pour la télé",
+  "cat": "Multimédia",
+  "type": "apt",
+  "paquets": [
+   "kodi"
+  ]
+ },
+ {
+  "id": "onlyoffice",
+  "nom": "ONLYOFFICE",
+  "desc": "Compatible avec les fichiers Microsoft",
+  "cat": "Bureautique et études",
+  "type": "flatpak",
+  "paquets": [
+   "org.onlyoffice.desktopeditors"
+  ]
+ },
+ {
+  "id": "obsidian",
+  "nom": "Obsidian",
+  "desc": "Prise de notes reliées",
+  "cat": "Bureautique et études",
+  "type": "flatpak",
+  "paquets": [
+   "md.obsidian.Obsidian"
+  ]
+ },
+ {
+  "id": "xournal",
+  "nom": "Xournal++",
+  "desc": "Notes manuscrites et PDF",
+  "cat": "Bureautique et études",
+  "type": "apt",
+  "paquets": [
+   "xournalpp"
+  ]
+ },
+ {
+  "id": "geogebra",
+  "nom": "GeoGebra",
+  "desc": "Géométrie et maths",
+  "cat": "Bureautique et études",
+  "type": "flatpak",
+  "paquets": [
+   "org.geogebra.GeoGebra"
+  ]
+ },
+ {
+  "id": "gcompris",
+  "nom": "GCompris",
+  "desc": "Activités éducatives pour enfants",
+  "cat": "Bureautique et études",
+  "type": "apt",
+  "paquets": [
+   "gcompris-qt"
+  ]
+ },
+ {
+  "id": "stellarium",
+  "nom": "Stellarium",
+  "desc": "Planétarium",
+  "cat": "Bureautique et études",
+  "type": "apt",
+  "paquets": [
+   "stellarium"
+  ]
+ },
+ {
+  "id": "anki",
+  "nom": "Anki",
+  "desc": "Cartes mémoire pour réviser",
+  "cat": "Bureautique et études",
+  "type": "flatpak",
+  "paquets": [
+   "net.ankiweb.Anki"
+  ]
+ },
+ {
+  "id": "gparted",
+  "nom": "GParted",
+  "desc": "Gestion des partitions",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "gparted"
+  ]
+ },
+ {
+  "id": "bleachbit",
+  "nom": "BleachBit",
+  "desc": "Nettoyage approfondi",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "bleachbit"
+  ]
+ },
+ {
+  "id": "flameshot",
+  "nom": "Flameshot",
+  "desc": "Captures d'écran annotées",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "flameshot"
+  ]
+ },
+ {
+  "id": "wine",
+  "nom": "Wine",
+  "desc": "Lance des programmes Windows",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "wine"
+  ]
+ },
+ {
+  "id": "btop",
+  "nom": "btop",
+  "desc": "Moniteur système en terminal",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "btop"
+  ]
+ },
+ {
+  "id": "clamav",
+  "nom": "ClamTk",
+  "desc": "Analyse antivirus",
+  "cat": "Outils",
+  "type": "apt",
+  "paquets": [
+   "clamtk"
+  ]
+ },
+ {
+  "id": "flatseal",
+  "nom": "Flatseal",
+  "desc": "Permissions des applis Flatpak",
+  "cat": "Outils",
+  "type": "flatpak",
+  "paquets": [
+   "com.github.tchx84.Flatseal"
+  ]
+ }
+]

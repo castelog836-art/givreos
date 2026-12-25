@@ -1,23 +1,38 @@
-# GivreOS 1.1
+# GivreOS 2.0
 
-Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 6.8, bureau Xfce).
+Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
 ![Bureau de GivreOS](givreos-bureau.png)
 
 ## Télécharger
 
-**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (1 Go) en un seul fichier.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (1,4 Go) en un seul fichier.
 
 Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble.
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `32508ff18bb19e31cd513b345ddceb0046a0406ca267589069fb6de3819a2122`
+SHA-256 : `ff30c06063949456502145de51e914dd14eccc8eff322c37c80b12f4c6ad77ae`
+
+## Nouveautés de la version 2.0
+
+- **Installateur graphique** : clavier, fuseau, disque, compte, progression.
+- **Centre GivreOS** : 6 thèmes, 8 fonds d'écran, 3 dispositions (classique, dock, minimal), neige, widget, flou, lumière nocturne, sons.
+- **Boutique** : 61 applis en un clic (Steam, Discord, Firefox, Blender, Prism Launcher...), depuis Ubuntu ou Flathub.
+- **Entretien** : mises à jour, nettoyage, pilotes NVIDIA, sauvegardes Timeshift, pare-feu actif par défaut.
+- **Logiciels inclus** : LibreOffice, GIMP, VLC, Geany, KeePassXC, enregistreur d'écran, scanner, imprimantes, jeux.
+- **Descente givrée** : un petit jeu de ski créé pour GivreOS.
+- **Commande `givre`** : `givre maj`, `givre installer steam`, `givre neige on`, `givre aide`...
+- Noyau Linux 7.0, mémoire compressée (zram), mode jeu (GameMode, MangoHud).
+
+Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (terminal), Win+L (verrouiller), Win+flèches (ranger les fenêtres).
+
+![Centre GivreOS](givreos-centre.png)
 
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
 1. Crée une VM **Linux / Ubuntu (64-bit)** : 2 Go de RAM au minimum (4 conseillés), disque virtuel de 20 Go.
-2. Choisis `givreos-1.1-amd64.iso` comme DVD et démarre.
+2. Choisis `givreos-2.0-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Centre GivreOS
+Comment=Apparence, effets, boutique et entretien
+Exec=givre-centre
+Icon=givre
+Categories=Settings;X-XFCE-SettingsDialog;X-XFCE-SystemSettings;
+StartupNotify=true

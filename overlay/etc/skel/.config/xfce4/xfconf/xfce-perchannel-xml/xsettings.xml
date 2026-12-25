@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
+    <property name="SoundThemeName" type="string" value="givre"/>
+    <property name="EnableEventSounds" type="bool" value="true"/>
     <property name="ThemeName" type="string" value="GivreOS"/>
     <property name="IconThemeName" type="string" value="GivreOS"/>
   </property>

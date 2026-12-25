@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=GivreOS-Aurore
+Comment=Theme glace, derive de Greybird
+
+[X-GNOME-Metatheme]
+GtkTheme=GivreOS-Aurore
+MetacityTheme=GivreOS-Aurore
+IconTheme=GivreOS
+CursorTheme=GivreOS-Cursors

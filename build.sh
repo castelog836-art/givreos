@@ -26,6 +26,7 @@ if [ ! -f work/.paquets ]; then
 fi
 etape "Personnalisation"
 [ -f overlay/usr/share/backgrounds/givre/givre.png ] || ${PYTHON:-python3} art/fond.py overlay
+[ -f overlay/usr/share/backgrounds/givre/aube.jpg ] || ${PYTHON:-python3} art/fonds.py overlay
 personnaliser
 etape "Nettoyage"
 nettoyer

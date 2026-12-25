@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=GivreOS-Corail
+Comment=Theme glace, derive de Greybird
+
+[X-GNOME-Metatheme]
+GtkTheme=GivreOS-Corail
+MetacityTheme=GivreOS-Corail
+IconTheme=GivreOS
+CursorTheme=GivreOS-Cursors

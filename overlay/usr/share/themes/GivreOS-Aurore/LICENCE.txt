@@ -1,0 +1,2 @@
+Derive du theme Greybird de l'equipe Shimmer Project (GPL-2+ et CC-BY-SA-3.0).
+Source : https://github.com/shimmerproject/Greybird - couleurs modifiees par art/theme.py
