@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Session live Givre
+Exec=/usr/local/bin/givre-session-live
+NoDisplay=true

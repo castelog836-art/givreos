@@ -1,0 +1,42 @@
+#!/bin/bash
+# Ajoute a l'initramfs les outils d'installation, les pilotes de disques et de reseau
+case "$1" in prereqs) exit 0;; esac
+. /usr/share/initramfs-tools/hook-functions
+D=${DESTDIR:?}
+cp --remove-destination /bin/bash $D/usr/bin/bash; cp --remove-destination /usr/bin/busybox $D/usr/bin/busybox
+ln -sfn bash $D/usr/bin/sh
+prog() { for b; do f=$(command -v $b) || { echo "ABSENT $b"; continue; }; r=$(readlink -f $f)
+  copy_exec "$r"; cp --remove-destination "$r" "$D$r"
+  [ "$r" = "$f" ] || [ "$(readlink -f /${f#/})" = "$f" ] || ln -sfn "$r" "$D$f"; done; }
+prog cat cp mv rm ln ls mkdir mktemp chmod chown chroot cut df dd head tail tee sort uniq tr wc touch stat readlink realpath \
+  sha256sum mknod install timeout env id basename dirname rmdir sleep date sed grep find xargs tar gzip xz zstd wget gpgv \
+  dpkg dpkg-deb dpkg-split perl parted partprobe lsblk blkid wipefs findmnt mount umount mountpoint mkfs.fat mkfs.ext4 \
+  whiptail rsync ip loadkeys setfont kbd_mode udevadm setsid swapoff
+for a in $(/usr/bin/busybox --list); do [ -e $D/usr/bin/$a ] || [ -e $D/usr/sbin/$a ] || ln -s busybox $D/usr/bin/$a; done
+mkdir -p $D/usr/share/keyrings $D/etc/default $D/root $D/var/lib/dpkg $D/usr/local/sbin $D/usr/lib/x86_64-linux-gnu \
+  $D/usr/lib/locale $D/usr/share/consolefonts $D/usr/lib/terminfo/l
+cp /usr/sbin/debootstrap $D/usr/sbin/; cp -a /usr/share/debootstrap $D/usr/share/
+cp -a /usr/lib/x86_64-linux-gnu/perl-base $D/usr/lib/x86_64-linux-gnu/
+cp /usr/share/keyrings/ubuntu-archive-keyring.gpg $D/usr/share/keyrings/
+cp -a /usr/lib/locale/C.utf8 $D/usr/lib/locale/
+cp /usr/share/consolefonts/Lat15-Fixed16.psf.gz $D/usr/share/consolefonts/
+cp -L "$(ls /usr/share/terminfo/l/linux /usr/lib/terminfo/l/linux 2>/dev/null | head -1)" $D/usr/lib/terminfo/l/linux
+printf 'root:x:0:0:root:/root:/bin/bash\n' > $D/etc/passwd; printf 'root:x:0:\ntty:x:5:\ndisk:x:6:\n' > $D/etc/group
+printf 'hosts: files dns\npasswd: files\ngroup: files\n' > $D/etc/nsswitch.conf
+for l in libnss_dns.so.2 libnss_files.so.2 libresolv.so.2; do copy_exec /usr/lib/x86_64-linux-gnu/$l; done
+cp /etc/mke2fs.conf $D/etc/
+cp -a /givre $D/
+for s in givre-installer givre-clavier; do ln -s /givre/overlay/usr/local/sbin/$s $D/usr/local/sbin/; done
+mkdir -p $D/givre/claviers
+for k in ch:fr fr us be; do
+  v=; [[ $k == *:* ]] && v=${k#*:}
+  ckbcomp -layout ${k%%:*} ${v:+-variant $v} > "$D/givre/claviers/$k.map"
+done
+manual_add_modules nvme ahci ata_piix ata_generic sata_nv sata_via sata_sil24 sd_mod usb_storage uas mmc_block sdhci_pci sdhci_acpi \
+  vmd virtio_blk virtio_scsi virtio_pci virtio_net vmw_pvscsi mptspi mptsas megaraid_sas hv_storvsc hv_netvsc hv_utils hyperv_keyboard xen-blkfront xen-netfront \
+  vmxnet3 e1000 e1000e igb igc ixgbe i40e e100 pcnet32 8139cp 8139too r8169 sky2 skge tg3 bnx2 b44 atl1c atl1e atl1 atl2 alx forcedeth via-rhine via-velocity \
+  ne2k-pci sis900 jme atlantic amd-xgbe tulip \
+  usbnet cdc_ether cdc_ncm cdc_mbim rndis_host ipheth r8152 ax88179_178a asix smsc75xx smsc95xx mcs7830 dm9601 aqc111 lan78xx \
+  usbhid hid_generic hid_apple hid_logitech_hidpp hid_logitech_dj hid_microsoft atkbd psmouse \
+  ext4 vfat nls_cp437 nls_iso8859_1 nls_utf8 nls_ascii overlay
+exit 0

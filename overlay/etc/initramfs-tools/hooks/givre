@@ -1,0 +1,4 @@
+#!/bin/sh
+case "$1" in prereqs) exit 0;; esac
+. /usr/share/initramfs-tools/hook-functions
+for b in /usr/sbin/sfdisk /usr/sbin/mkfs.ext4 /usr/sbin/blkid /usr/sbin/blockdev; do copy_exec $b; done

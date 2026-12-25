@@ -1,0 +1,16 @@
+[Unit]
+Description=Reglages propres a la session live
+# AppArmor ne charge pas ses profils en session live : sans ce reglage,
+# le bac a sable du navigateur est refuse. Le systeme installe garde la protection.
+ConditionKernelCommandLine=boot=live
+After=systemd-sysctl.service
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
+# le noyau vient de la cle : ne pas le mettre a jour dans l'espace enregistre
+ExecStart=-/usr/bin/apt-mark hold linux-image-generic
+
+[Install]
+WantedBy=multi-user.target

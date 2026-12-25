@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Navigateur web
+Exec=epiphany-browser %U
+Icon=web-browser
+StartupNotify=true

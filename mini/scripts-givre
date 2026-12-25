@@ -1,0 +1,8 @@
+# appele par l'init (boot=givre) a la place du montage d'une racine
+mountroot() {
+  ln -sf /proc/mounts /etc/mtab
+  /usr/bin/udevadm settle --timeout=20
+  T=$(sed -n 's/.*givre\.console=\([^ ]*\).*/\1/p' /proc/cmdline); T=/dev/${T:-tty1}
+  while :; do setsid -c /givre/demarrer <$T >$T 2>&1; sleep 2; done
+}
+mount_top() { :; }; mount_premount() { :; }; mount_bottom() { :; }

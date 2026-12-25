@@ -1,0 +1,49 @@
+#!/bin/sh
+# Premier demarrage sur une cle USB : cree dans l'espace libre DE CETTE CLE la partition
+# ou seront gardes les fichiers, les reglages et les logiciels. Aucun autre disque n'est touche.
+case "$1" in prereqs) exit 0;; esac
+grep -qw persistence /proc/cmdline || exit 0
+S=/usr/sbin
+
+n=0; P=
+while [ $n -lt 30 ]; do
+  for d in $($S/blkid -c /dev/null -o device -t LABEL=GIVRE 2>/dev/null); do
+    case $d in /dev/sr*|/dev/loop*) CD=1;; *) P=${d#/dev/};; esac
+  done
+  [ -n "$P" ] && break
+  [ -n "$CD" ] && [ $n -gt 6 ] && exit 0     # DVD ou ISO dans une machine virtuelle
+  n=$((n+1)); sleep 1
+done
+[ -n "$P" ] || exit 0
+D=$P; [ -e /sys/class/block/$P/partition ] && D=$(basename "$(readlink -f /sys/class/block/$P/..)")
+[ "$(cat /sys/block/$D/ro)" = 0 ] || exit 0
+
+partition() { # partition de $D nommee givre-donnees
+  for u in /sys/block/$D/*/uevent; do
+    grep -q '^PARTNAME=givre-donnees$' "$u" 2>/dev/null && basename "$(dirname "$u")" && return
+  done
+}
+N=$(partition)
+if [ -n "$N" ]; then
+  [ "$($S/blkid -c /dev/null -s LABEL -o value /dev/$N)" = persistence ] && exit 0
+else
+  T=$(cat /sys/block/$D/size); F=0
+  for p in /sys/block/$D/*/partition; do
+    p=$(dirname "$p"); e=$(( $(cat $p/start) + $(cat $p/size) )); [ $e -gt $F ] && F=$e
+  done
+  [ $F -gt 0 ] || exit 0
+  DEBUT=$(( (F/2048+1)*2048 ))
+  [ $((T-DEBUT)) -gt 2097152 ] || exit 0     # moins de 1 Gio libre
+  [ -x /usr/bin/plymouth ] && /usr/bin/plymouth message --text="Préparation du stockage sur la clé..." || true
+  $S/sfdisk -q --no-reread --force --relocate gpt-bak-std /dev/$D
+  echo "start=$DEBUT, type=L, name=givre-donnees" | $S/sfdisk -q --no-reread --force --append /dev/$D
+  $S/blockdev --rereadpt /dev/$D; udevadm settle; sleep 1
+  N=$(partition)
+  [ -n "$N" ] && [ "$(cat /sys/class/block/$N/start)" = $DEBUT ] || exit 0
+fi
+$S/mkfs.ext4 -q -F -L persistence /dev/$N || exit 0
+mkdir -p /givre-tmp; modprobe ext4 2>/dev/null
+mount -t ext4 /dev/$N /givre-tmp && echo "/ union" > /givre-tmp/persistence.conf
+umount /givre-tmp; udevadm trigger --name-match=/dev/$N; udevadm settle
+[ -x /usr/bin/plymouth ] && /usr/bin/plymouth message --text="" || true
+exit 0

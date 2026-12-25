@@ -1,0 +1,205 @@
+#!/bin/bash
+# Installateur de GivreOS : efface un disque entier et y installe le systeme.
+# Mode automatique : givre-installer --auto /dev/sdX utilisateur machine   (mot de passe lu sur l'entree standard)
+set -uo pipefail
+export LC_ALL=${LANG:-fr_CH.UTF-8}
+export NEWT_COLORS='root=white,black window=white,black border=brightcyan,black shadow=black,black title=brightcyan,black textbox=white,black label=white,black button=black,cyan actbutton=black,brightcyan compactbutton=white,black entry=black,white disentry=gray,black listbox=white,black actlistbox=black,cyan sellistbox=black,cyan actsellistbox=black,brightcyan emptyscale=,gray fullscale=,cyan'
+T="Installation de GivreOS"
+SRC=/run/live/rootfs/filesystem.squashfs
+CIBLE=/mnt/givre
+JOURNAL=/var/log/givre-installer.log
+AUTO=0
+# /givre/commun.sh present : mini-ISO, le systeme est telecharge au lieu d'etre copie
+WEB=0; [ -f /givre/commun.sh ] && WEB=1
+
+fin() { umount -R "$CIBLE" 2>/dev/null; }
+erreur() {
+  if [ $AUTO = 1 ]; then echo "ERREUR : $1" >&2; else
+    whiptail --title "$T" --msgbox "L'installation a échoué.\n\n$1\n\nDétails : $JOURNAL" 14 70; fi
+  fin; exit 1
+}
+[ "$(id -u)" = 0 ] || { echo "Lance : sudo givre-installer"; exit 1; }
+[ $WEB = 1 ] || [ -d "$SRC/usr" ] || SRC=$(findmnt -rno TARGET -t squashfs | head -1)
+[ $WEB = 1 ] || { [ -n "$SRC" ] && [ -d "$SRC/usr" ]; } || erreur "Ce programme se lance depuis la session live (clé USB ou ISO)."
+
+PASSWD=$SRC/etc/passwd; [ $WEB = 1 ] && PASSWD=/givre/passwd
+
+# disque qui porte la session live : jamais propose
+SUPPORT=$(findmnt -rno SOURCE /run/live/medium 2>/dev/null || true)
+PARENT=$(lsblk -no PKNAME "$SUPPORT" 2>/dev/null | head -1)
+lister() {
+  lsblk -dnbpo NAME,SIZE,TYPE,RO | while read -r n s t ro; do
+    [ "$t" = disk ] && [ "$ro" = 0 ] && [ "$s" -ge 10000000000 ] || continue
+    [ "$n" = "$SUPPORT" ] || [ "$n" = "/dev/$PARENT" ] && continue
+    case $n in /dev/zram*|/dev/fd*) continue;; esac
+    echo "$n"
+  done
+}
+decrire() { echo "$(lsblk -dno MODEL "$1" | xargs) $(lsblk -dno SIZE "$1" | xargs) $(lsblk -no FSTYPE "$1" | sort -u | xargs)"; }
+nom_ok() { [[ $1 =~ ^[a-z][a-z0-9-]{0,30}$ ]]; }
+
+if [ "${1:-}" = --auto ]; then
+  AUTO=1; DISQUE=${2:-}; NOM=${3:-}; MACHINE=${4:-givre}; read -r MDP
+  lister | grep -qx "$DISQUE" || erreur "Disque refusé : $DISQUE"
+  nom_ok "$NOM" && nom_ok "$MACHINE" && [ -n "$MDP" ] || erreur "Paramètres invalides"
+else
+  whiptail --title "$T" --yes-button Continuer --no-button Quitter --yesno \
+"GivreOS va être installé sur un disque ENTIER : disque interne, disque virtuel ou autre clé USB. Tes fichiers et réglages y seront conservés.
+
+Tout ce que contient ce disque sera effacé : système, documents, partitions. L'installation à côté de macOS ou de Windows n'est pas prise en charge.
+
+Sauvegarde tes fichiers avant de continuer." 17 70 || exit 0
+  CL=$(whiptail --title "$T" --notags --menu "Ton clavier :" 14 60 5 \
+     garder "Garder le clavier actuel" ch:fr "Suisse romand (QWERTZ)" fr "Français (AZERTY)" \
+     us "Américain (QWERTY)" be "Belge (AZERTY)" 3>&1 1>&2 2>&3) || exit 0
+  if [ "$CL" != garder ]; then
+    /usr/local/sbin/givre-clavier "$CL"; v=; [[ $CL == *:* ]] && v=${CL#*:}
+    [ $WEB = 1 ] && loadkeys -q "/givre/claviers/$CL.map" 2>/dev/null
+    setxkbmap "${CL%%:*}" "$v" 2>/dev/null || true
+  fi
+  mapfile -t D < <(lister)
+  [ ${#D[@]} -gt 0 ] || erreur "Aucun disque d'au moins 10 Go n'a été trouvé."
+  M=(); for d in "${D[@]}"; do M+=("$d" "$(decrire "$d")"); done
+  DISQUE=$(whiptail --title "$T" --menu "Disque à EFFACER :" 18 74 8 \
+     "${M[@]}" 3>&1 1>&2 2>&3) || exit 0
+  while :; do
+    NOM=$(whiptail --title "$T" --inputbox "Nom d'utilisateur (minuscules, sans espace) :" 9 70 3>&1 1>&2 2>&3) || exit 0
+    if nom_ok "$NOM" && [ "$NOM" != live ] && ! grep -q "^$NOM:" "$PASSWD"; then break; fi
+    whiptail --title "$T" --msgbox "Ce nom n'est pas utilisable. Exemple : alex" 8 60
+  done
+  while :; do
+    MDP=$(whiptail --title "$T" --passwordbox "Mot de passe :" 9 70 3>&1 1>&2 2>&3) || exit 0
+    M2=$(whiptail --title "$T" --passwordbox "Mot de passe (encore une fois) :" 9 70 3>&1 1>&2 2>&3) || exit 0
+    [ -n "$MDP" ] && [ "$MDP" = "$M2" ] && break
+    whiptail --title "$T" --msgbox "Les mots de passe sont vides ou différents." 8 60
+  done
+  while :; do
+    MACHINE=$(whiptail --title "$T" --inputbox "Nom de l'ordinateur :" 9 70 givre 3>&1 1>&2 2>&3) || exit 0
+    nom_ok "$MACHINE" && break
+  done
+  C=$(whiptail --title "DERNIÈRE CONFIRMATION" --inputbox \
+"Ce disque va être effacé définitivement :
+
+  $DISQUE   $(decrire "$DISQUE")
+
+Écris EFFACER en majuscules pour lancer l'installation." 14 74 3>&1 1>&2 2>&3) || exit 0
+  [ "$C" = EFFACER ] || { whiptail --title "$T" --msgbox "Installation annulée. Rien n'a été modifié." 8 60; exit 0; }
+fi
+
+: > "$JOURNAL"
+avance() { if [ $AUTO = 1 ]; then echo "$1% $2"; else printf 'XXX\n%s\n%s\nXXX\n' "$1" "$2"; fi; }
+faire() { "$@" >>"$JOURNAL" 2>&1; }
+
+copier() {
+  avance 10 "Copie du système (quelques minutes)..."
+  rsync -aHAX "$SRC/" "$CIBLE/" >>"$JOURNAL" 2>&1 &
+  local pid=$! tot fait
+  tot=$(df -k --output=used "$SRC" | tail -1); tot=$((tot * 26 / 10))
+  while kill -0 $pid 2>/dev/null; do
+    fait=$(df -k --output=used "$CIBLE" | tail -1)
+    local pc=$((10 + fait * 65 / tot)); [ $pc -gt 75 ] && pc=75
+    [ $AUTO = 1 ] || avance $pc "Copie du système (quelques minutes)..."
+    sleep 2
+  done
+  wait $pid
+}
+telecharger() {
+  . /givre/commun.sh
+  R=$CIBLE; OV=/givre/overlay
+  # deja absent du systeme installe : inutile de le telecharger
+  local q=(); for p in "${PKGS[@]}"; do case $p in live-boot*) ;; *) q+=("$p");; esac; done; PKGS=("${q[@]}")
+  installer_paquets() { # avancement reel : telechargement puis installation
+    local rc
+    inroot apt-get install -y -o Acquire::Retries=5 -o APT::Status-Fd=3 --no-install-recommends "$@" \
+      3>&1 >>"$JOURNAL" 2>&1 </dev/null | while IFS=: read -r type _ pc _; do
+        pc=${pc%%[.,]*}; [[ $pc =~ ^[0-9]+$ ]] || continue
+        case $type in
+          dlstatus) n=$((14 + pc * 31 / 100)); m="Téléchargement de Givre (environ 900 Mo) : $pc %";;
+          pmstatus) n=$((45 + pc * 27 / 100)); m="Installation des logiciels : $pc %";;
+          *) continue;;
+        esac
+        [ "$m" = "${vu:-}" ] || avance $n "$m"; vu=$m
+      done
+    rc=${PIPESTATUS[0]}; return $rc
+  }
+  avance 4 "Téléchargement du système de base..."
+  faire debootstrap --variant=minbase --keyring=/usr/share/keyrings/ubuntu-archive-keyring.gpg \
+    --components=main,universe,restricted,multiverse noble "$R" "$MIRROR"
+  monter_tout
+  avance 12 "Lecture de la liste des logiciels..."
+  exec 5>&1
+  # les messages de detail vont au journal, l'avancement a la fenetre
+  avance() { if [ $AUTO = 1 ]; then echo "$1% $2" >&5; else printf 'XXX\n%s\n%s\nXXX\n' "$1" "$2" >&5; fi; }
+  paquets >>"$JOURNAL" 2>&1
+  avance 73 "Réglages et thème Givre..."
+  personnaliser >>"$JOURNAL" 2>&1
+  nettoyer >>"$JOURNAL" 2>&1
+}
+
+installer() {
+  set -e
+  avance 2 "Préparation du disque..."
+  local p
+  for p in $(lsblk -lnpo NAME "$DISQUE" | tail -n +2); do umount "$p" 2>/dev/null || true; swapoff "$p" 2>/dev/null || true; done
+  faire wipefs -a "$DISQUE"
+  faire parted -s "$DISQUE" mklabel gpt \
+    mkpart bios 1MiB 2MiB set 1 bios_grub on \
+    mkpart EFI fat32 2MiB 514MiB set 2 esp on \
+    mkpart givre ext4 514MiB 100%
+  faire partprobe "$DISQUE" || true; udevadm settle
+  local s=; [[ $DISQUE =~ [0-9]$ ]] && s=p
+  local EFI=$DISQUE${s}2 RAC=$DISQUE${s}3
+  faire mkfs.fat -F32 -n GIVRE-EFI "$EFI"
+  faire mkfs.ext4 -F -L givre-racine "$RAC"
+  mkdir -p "$CIBLE"; mount "$RAC" "$CIBLE"; mkdir -p "$CIBLE/boot/efi"; mount "$EFI" "$CIBLE/boot/efi"
+
+  if [ $WEB = 1 ]; then telecharger; else copier; fi
+
+  avance 77 "Configuration..."
+  printf 'UUID=%s / ext4 defaults,errors=remount-ro 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n' \
+    "$(blkid -s UUID -o value "$RAC")" "$(blkid -s UUID -o value "$EFI")" > "$CIBLE/etc/fstab"
+  echo "$MACHINE" > "$CIBLE/etc/hostname"
+  printf '127.0.0.1 localhost\n127.0.1.1 %s\n::1 localhost ip6-localhost\n' "$MACHINE" > "$CIBLE/etc/hosts"
+  cp /etc/default/keyboard "$CIBLE/etc/default/keyboard"
+  mkdir -p "$CIBLE/etc/X11/xorg.conf.d"
+  cp /etc/X11/xorg.conf.d/00-keyboard.conf "$CIBLE/etc/X11/xorg.conf.d/" 2>/dev/null || true
+  rm -f "$CIBLE/etc/sudoers.d/givre-live" "$CIBLE/etc/lightdm/lightdm.conf.d/50-givre-live.conf" \
+        "$CIBLE/etc/xdg/autostart/givre-session-live.desktop" "$CIBLE/usr/share/applications/givre-installer.desktop" \
+        "$CIBLE/etc/initramfs-tools/hooks/givre" "$CIBLE/etc/initramfs-tools/scripts/live-premount/givre-persistance"
+  for p in dev dev/pts proc sys run; do mount --bind /$p "$CIBLE/$p"; done
+  c() { chroot "$CIBLE" /usr/bin/env PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive "$@" >>"$JOURNAL" 2>&1; }
+  c userdel -r live || true
+  c useradd -m -s /bin/bash "$NOM"
+  printf '%s:%s\n' "$NOM" "$MDP" | chroot "$CIBLE" chpasswd >>"$JOURNAL" 2>&1
+  for p in sudo adm audio video plugdev netdev bluetooth; do c adduser -q "$NOM" $p || true; done
+  c systemctl disable givre-clavier.service givre-live.service || true
+
+  avance 82 "Retrait des outils de la session live..."
+  c apt-get -y purge live-boot live-boot-initramfs-tools
+  avance 88 "Préparation du démarrage..."
+  c update-initramfs -u -k all
+  avance 95 "Installation du chargeur de démarrage..."
+  c grub-install --target=i386-pc --recheck "$DISQUE"
+  # Sans ecriture dans la NVRAM (important sur les Mac T2) et a l'emplacement standard :
+  # le disque demarre donc aussi s'il est branche sur un autre ordinateur.
+  c grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram --no-uefi-secure-boot
+  c grub-install --target=i386-efi --efi-directory=/boot/efi --removable --no-nvram
+  # chaine signee pour Secure Boot
+  local B=$CIBLE/boot/efi/EFI
+  cp "$CIBLE/usr/lib/shim/shimx64.efi.signed.latest" "$B/BOOT/BOOTX64.EFI"
+  cp "$CIBLE/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed" "$B/BOOT/grubx64.efi"
+  cp "$CIBLE/usr/lib/shim/mmx64.efi" "$B/BOOT/mmx64.efi"
+  mkdir -p "$B/ubuntu"
+  printf 'search.fs_uuid %s root\nset prefix=($root)/boot/grub\nconfigfile $prefix/grub.cfg\n' \
+    "$(blkid -s UUID -o value "$RAC")" > "$B/ubuntu/grub.cfg"
+  c update-grub
+  sync
+  avance 100 "Terminé."
+}
+if [ $AUTO = 1 ]; then ( installer ); R=$?
+else ( installer ) | whiptail --title "$T" --gauge "Préparation..." 8 70 0; R=${PIPESTATUS[0]}; fi
+[ "$R" = 0 ] || erreur "$(tail -3 "$JOURNAL")"
+fin
+if [ $AUTO = 1 ]; then echo "INSTALLATION REUSSIE"; exit 0; fi
+whiptail --title "$T" --yes-button Redémarrer --no-button "Rester ici" --yesno \
+  "GivreOS est installé.\n\nRetire la clé USB (ou l'ISO) au redémarrage." 10 60 && { sync; if [ $WEB = 1 ]; then reboot -f; else systemctl reboot; fi; }

@@ -1,0 +1,22 @@
+#!/bin/bash
+# Session live : pose le raccourci d'installation sur le bureau
+grep -qw boot=live /proc/cmdline || exit 0
+xdg-user-dirs-update 2>/dev/null
+f="$(xdg-user-dir DESKTOP)/givre-installer.desktop"
+cp /usr/share/applications/givre-installer.desktop "$f" && chmod +x "$f"
+gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)"
+# trousseau sans mot de passe, pour ne rien demander pendant l'essai
+k=~/.local/share/keyrings; mkdir -p "$k"; chmod 700 "$k"
+if [ ! -e "$k/default" ]; then
+  printf '[keyring]\ndisplay-name=Session live\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n' > "$k/live.keyring"
+  printf live > "$k/default"; chmod 600 "$k"/*
+fi
+xset s off -dpms
+# l'ecran ne s'eteint pas pendant une installation
+xfconf-query -c xfce4-power-manager -np /xfce4-power-manager/dpms-enabled -t bool -s false
+xfconf-query -c xfce4-power-manager -np /xfce4-power-manager/blank-on-ac -t int -s 0
+
+# depuis un DVD ou une ISO (machine virtuelle), rien ne peut etre enregistre : proposer l'installation
+if grep -qw givre.installer /proc/cmdline || findmnt -rno SOURCE /run/live/medium | grep -q '^/dev/sr'; then
+  sleep 3; gio launch /usr/share/applications/givre-installer.desktop
+fi
