@@ -1,0 +1,43 @@
+Window.SetBackgroundTopColor(0.02, 0.05, 0.11);
+Window.SetBackgroundBottomColor(0.05, 0.15, 0.26);
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+# fond plein, redessine meme si l'affichage change en cours de demarrage
+ciel.image = Image("ciel.png");
+ciel.sprite = Sprite(ciel.image.Scale(Window.GetWidth(), Window.GetHeight()));
+ciel.sprite.SetPosition(Window.GetX(), Window.GetY(), -100);
+
+flocon.image = Image("flocon.png");
+flocon.sprite = Sprite(flocon.image);
+flocon.sprite.SetPosition(cx - flocon.image.GetWidth() / 2, cy - 130, 2);
+
+fond.image = Image("barre-fond.png");
+fond.sprite = Sprite(fond.image);
+fond.sprite.SetPosition(cx - 160, cy + 100, 1);
+barre.image = Image("barre.png");
+barre.sprite = Sprite();
+barre.sprite.SetPosition(cx - 160, cy + 100, 2);
+
+t = 0;
+fun rafraichir() {
+  t++;
+  flocon.sprite.SetOpacity(0.75 + 0.25 * Math.Sin(t / 18));
+}
+Plymouth.SetRefreshFunction(rafraichir);
+
+fun progression(duree, p) {
+  if (p > 1) p = 1;
+  l = Math.Int(320 * p);
+  if (l > 6) barre.sprite.SetImage(barre.image.Scale(l, 6));
+}
+Plymouth.SetBootProgressFunction(progression);
+
+message.sprite = Sprite();
+fun afficher(texte) {
+  message.image = Image.Text(texte, 0.8, 0.9, 1);
+  message.sprite.SetImage(message.image);
+  message.sprite.SetPosition(cx - message.image.GetWidth() / 2, cy + 140, 3);
+}
+Plymouth.SetMessageFunction(afficher);
+Plymouth.SetDisplayPasswordFunction(fun (invite, n) { afficher(invite); });

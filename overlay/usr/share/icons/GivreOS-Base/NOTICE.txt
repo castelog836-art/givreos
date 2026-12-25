@@ -1,0 +1,1 @@
+Artwork from KDE Breeze icons (LGPL-3-or-later). Source SVGs and existing aliases included. Theme index name changed only; symlinks expanded into copies for ZIP portability. Upstream: https://invent.kde.org/frameworks/breeze-icons

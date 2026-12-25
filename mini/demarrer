@@ -1,0 +1,53 @@
+#!/bin/bash
+# Mini-ISO : prepare la console, le reseau et l'heure, puis lance l'installateur.
+export PATH=/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 TERM=linux HOME=/root
+export NEWT_COLORS='root=white,black window=white,black border=brightcyan,black shadow=black,black title=brightcyan,black textbox=white,black label=white,black button=black,cyan actbutton=black,brightcyan compactbutton=white,black entry=black,white disentry=gray,black listbox=white,black actlistbox=black,cyan sellistbox=black,cyan actsellistbox=black,brightcyan emptyscale=,gray fullscale=,cyan'
+param() { grep -o "$1=[^ ]*" /proc/cmdline | tail -1 | cut -d= -f2-; }
+echo 1 > /proc/sys/kernel/printk
+kbd_mode -u; setfont Lat15-Fixed16 2>/dev/null
+CL=$(param givre.clavier); CL=${CL:-ch:fr}; loadkeys -q "/givre/claviers/$CL.map"; givre-clavier "$CL"
+p=$(param givre.proxy); [ -n "$p" ] && export http_proxy=$p
+mkdir -p /var/log /mnt/givre /tmp; chmod 1777 /tmp
+. /givre/commun.sh
+clear; printf '\n\n   \e[1;36m*  GivreOS\e[0m\n\n'
+
+reseau() {
+  local i essai
+  for essai in 1 2 3; do
+    for i in /sys/class/net/*; do
+      i=${i##*/}; [ "$i" = lo ] && continue
+      ip link set "$i" up
+    done
+    sleep 4
+    for i in /sys/class/net/*; do
+      i=${i##*/}; [ "$i" = lo ] && continue
+      [ "$(cat /sys/class/net/$i/carrier 2>/dev/null)" = 1 ] || continue
+      printf '   Connexion par %s...\n' "$i"
+      busybox udhcpc -i "$i" -n -q -t 6 -T 2 -s /givre/dhcp >/dev/null 2>&1 && return 0
+    done
+  done
+  return 1
+}
+joignable() { wget -q -T 12 -t 2 -O /dev/null "$MIRROR/dists/noble/Release"; }
+
+while :; do
+  printf '   Recherche du réseau...\n'
+  if reseau; then
+    [ -n "${http_proxy:-}" ] || timeout 12 busybox ntpd -nq -p pool.ntp.org >/dev/null 2>&1
+    printf "   Contact du serveur de téléchargement...\n"
+    if joignable; then break; fi
+    M="Le réseau répond, mais pas le serveur de téléchargement ($MIRROR)."
+  else M="Aucune connexion réseau n'a été trouvée."; fi
+  whiptail --title "GivreOS" --yes-button Réessayer --no-button Éteindre --yesno \
+"$M
+
+- Machine virtuelle : vérifie que la carte réseau est activée (réseau partagé / NAT).
+- Ordinateur : branche un câble Ethernet, ou un téléphone en USB avec le partage de connexion activé.
+
+Le Wi-Fi ne marche pas pendant l'installation, mais il est disponible ensuite dans Givre." 18 74 || poweroff -f
+done
+while :; do
+  givre-installer
+  whiptail --title "GivreOS" --yes-button Recommencer --no-button Éteindre --yesno \
+    "L'installation n'est pas terminée ou a été quittée." 8 60 || { sync; poweroff -f; }
+done

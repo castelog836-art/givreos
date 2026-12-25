@@ -1,0 +1,6 @@
+work/
+*.iso
+*.iso.sha256
+*.iso.0*
+*.tar.gz
+__pycache__/

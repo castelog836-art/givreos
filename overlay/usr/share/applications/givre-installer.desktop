@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Installer GivreOS
+Comment=Installer le système sur un disque
+Exec=xfce4-terminal --geometry=90x28 --title "Installer GivreOS" -x sudo /usr/local/sbin/givre-installer
+Icon=givre
+Categories=System;

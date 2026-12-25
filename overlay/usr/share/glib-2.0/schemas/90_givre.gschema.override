@@ -1,0 +1,6 @@
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+font-name='Inter 10'
+icon-theme='GivreOS'
+cursor-theme='GivreOS-Cursors'
+gtk-theme='GivreOS'

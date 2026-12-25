@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Fichiers
+Exec=thunar
+Icon=system-file-manager
+StartupNotify=true

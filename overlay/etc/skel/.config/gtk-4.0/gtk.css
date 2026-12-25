@@ -1,0 +1,15 @@
+/* couleurs GivreOS pour les applications recentes (navigateur, disques...) */
+@define-color accent_bg_color #2380b8;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #81ecfc;
+@define-color window_bg_color #112033;
+@define-color window_fg_color #e4f2f8;
+@define-color view_bg_color #0c1826;
+@define-color view_fg_color #e4f2f8;
+@define-color headerbar_bg_color #152840;
+@define-color headerbar_fg_color #e4f2f8;
+@define-color headerbar_backdrop_color #112033;
+@define-color card_bg_color #18304a;
+@define-color popover_bg_color #18304a;
+@define-color dialog_bg_color #152840;
+@define-color sidebar_bg_color #0f1d2e;

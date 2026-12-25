@@ -1,0 +1,15 @@
+#!/bin/bash
+# givre-clavier [disposition[:variante]] : regle le clavier de la console et du bureau
+v=${1:-$(grep -o 'givre\.clavier=[^ ]*' /proc/cmdline | tail -1 | cut -d= -f2)}
+[[ $v =~ ^[a-z]{2,3}(:[a-z_0-9-]+)?$ ]] || { echo "Usage : givre-clavier ch:fr | fr | us ..." >&2; exit 1; }
+l=${v%%:*}; x=; [[ $v == *:* ]] && x=${v#*:}
+printf 'XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT="%s"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' "$l" "$x" > /etc/default/keyboard
+mkdir -p /etc/X11/xorg.conf.d
+cat > /etc/X11/xorg.conf.d/00-keyboard.conf <<EOF
+Section "InputClass"
+  Identifier "clavier"
+  MatchIsKeyboard "on"
+  Option "XkbLayout" "$l"
+  Option "XkbVariant" "$x"
+EndSection
+EOF
