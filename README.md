@@ -6,7 +6,7 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger givreos-1.1-amd64.iso (1 Go)](https://github.com/castelog836-art/givreos/releases/download/v1.1/givreos-1.1-amd64.iso)**
+**[Télécharger l'ISO compilée (1 Go)](ISO%20COMPILED)** : le dossier contient l'ISO en morceaux et un script qui l'assemble tout seul.
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 

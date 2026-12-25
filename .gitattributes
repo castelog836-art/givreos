@@ -1,0 +1,3 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+*.part[0-9][0-9] binary
