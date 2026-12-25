@@ -6,7 +6,9 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger l'ISO compilée (1 Go)](ISO%20COMPILED)** : le dossier contient l'ISO en morceaux et un script qui l'assemble tout seul.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (1 Go) en un seul fichier.
+
+Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble.
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
