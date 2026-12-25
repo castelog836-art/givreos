@@ -36,27 +36,38 @@ footer{padding:36px 0 60px;color:var(--doux);font-size:15px}
 <header><div class="l">
 <div class="nom"><img src="logo.svg" alt=""><h1>GivreOS</h1></div>
 <p class="intro">Une distribution Linux en français, avec un bureau aux couleurs de glace. Elle s'installe sur un PC ou dans une machine virtuelle, et s'emporte sur une clé USB.</p>
-<button id="go" type="button">Télécharger l'ISO (1 Go)</button>
-<p class="sous">Version 1.1, pour PC et Mac Intel 64 bits. Un seul fichier.</p>
+<button id="go" type="button">Télécharger l'ISO (1,4 Go)</button>
+<p class="sous">Version 2.0, pour PC et Mac Intel 64 bits. Un seul fichier.</p>
 <div id="etat" role="status" hidden><p id="txt"></p><progress id="barre" max="100" value="0"></progress></div>
 <noscript><p class="sous">Le téléchargement a besoin de JavaScript. Sinon, passe par <a href="https://github.com/castelog836-art/givreos/tree/main/ISO%20COMPILED">le dossier sur GitHub</a>.</p></noscript>
 </div></header>
-<section><div class="l"><figure><img src="bureau.jpg" width="1280" height="800" alt="Bureau de GivreOS : gestionnaire de fichiers ouvert devant des montagnes et une aurore boréale" loading="lazy"></figure></div></section>
+<style>
+.rang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px 56px;align-items:center}.rang+.rang{margin-top:84px}.rang p{margin-top:12px;color:var(--doux);max-width:34em}.rang h2{margin:0}
+.inv figure{order:2}@media(max-width:880px){.inv figure{order:0}}.jeu img{max-width:360px;margin:auto}
+.plus{columns:3 260px;column-gap:44px;padding:0;margin:0;list-style:none}.plus li{break-inside:avoid;margin:0 0 14px;padding-left:18px;position:relative}.plus li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--glace)}
+</style>
+<section><div class="l">
+<div class="rang"><figure><img src="centre.jpg" width="1280" height="800" loading="lazy" alt="Centre GivreOS avec le thème Améthyste, les fonds d'écran et le dock"></figure><div><h2>Un bureau qui change en un clic</h2><p>Six thèmes, huit fonds d'écran et trois dispositions, avec barre classique ou dock. Ajoute une horloge, du flou, des sons de cristal, ou fais tomber la neige sur tes fenêtres.</p></div></div>
+<div class="rang inv"><figure><img src="boutique.jpg" width="982" height="664" loading="lazy" alt="Boutique GivreOS"></figure><div><h2>61 applis dans la Boutique</h2><p>Steam, Discord, Firefox, Blender, Prism Launcher, OBS, VSCodium et d'autres. Les pilotes, les mises à jour et le nettoyage sont dans la même fenêtre.</p></div></div>
+<div class="rang"><figure><img src="installateur.jpg" width="820" height="585" loading="lazy" alt="Installateur graphique de GivreOS"></figure><div><h2>Installé en cinq écrans</h2><p>Clavier, fuseau, disque, compte, confirmation. Rien n'est modifié avant la dernière étape.</p></div></div>
+<div class="rang inv jeu"><figure><img src="jeu.jpg" width="642" height="730" loading="lazy" alt="Descente givrée, un jeu de ski entre les sapins"></figure><div><h2>Descente givrée</h2><p>Un petit jeu de ski fait pour GivreOS : attrape les flocons, évite les sapins et bats ton record.</p></div></div>
+</div></section>
+<section style="padding-top:0"><div class="l"><h2>Déjà inclus</h2><ul class="plus"><li>LibreOffice : textes, tableaux, présentations</li><li>GIMP pour les images</li><li>VLC pour la musique et les vidéos</li><li>Enregistreur d'écran</li><li>KeePassXC pour les mots de passe</li><li>Geany et Git pour programmer</li><li>Échecs, sudoku, démineur, 2048, cartes</li><li>Imprimantes et scanners</li><li>Sauvegardes avec Timeshift</li><li>Pare-feu actif par défaut</li><li>Noyau Linux 7.0</li><li>Mode jeu GameMode et MangoHud</li><li>La commande <code>givre</code> pour tout faire au terminal</li></ul></div></section>
 <section class="bleu"><div class="l"><h2>Une fois l'ISO téléchargée</h2><div class="deux">
-<div><h3>Dans VirtualBox</h3><ol><li>Crée une machine Linux, Ubuntu (64-bit), avec 4 Go de mémoire et un disque de 20 Go.</li><li>Choisis l'ISO, et coche « Skip Unattended Installation » si c'est proposé.</li><li>Démarre : l'installateur s'ouvre tout seul.</li></ol></div>
+<div><h3>Dans VirtualBox</h3><ol><li>Crée une machine Linux, Ubuntu (64-bit), avec 4 Go de mémoire et un disque de 20 Go.</li><li>Choisis l'ISO, et coche « Skip Unattended Installation » si c'est proposé.</li><li>Dans l'affichage, choisis VMSVGA et 128 Mo de mémoire vidéo.</li><li>Démarre : l'installateur s'ouvre tout seul.</li></ol></div>
 <div><h3>Sur une clé USB</h3><ol><li>Prends une clé d'au moins 8 Go. Son contenu sera effacé.</li><li>Écris l'ISO dessus avec <a href="https://etcher.balena.io">balenaEtcher</a>.</li><li>Démarre l'ordinateur sur la clé. Tes fichiers et réglages y seront gardés.</li></ol></div>
 </div></div></section>
 <div class="alerte"><div class="l"><p><strong>L'installateur efface en entier le disque que tu choisis.</strong> Sauvegarde tes fichiers et commence par une machine virtuelle. GivreOS n'a été testé qu'en machine virtuelle pour l'instant.</p></div></div>
 <section><div class="l deux">
 <div><h2>Compatibilité</h2><p>PC et Mac Intel 64 bits, en BIOS ou en UEFI. Les Mac M1 et suivants et le Raspberry Pi ne sont pas pris en charge.</p></div>
-<div><h2>Vérifier le fichier</h2><p>Chaque morceau est contrôlé pendant le téléchargement. Empreinte SHA-256 de l'ISO :</p><p><code>32508ff18bb19e31cd513b345ddceb0046a0406ca267589069fb6de3819a2122</code></p></div>
+<div><h2>Vérifier le fichier</h2><p>Chaque morceau est contrôlé pendant le téléchargement. Empreinte SHA-256 de l'ISO :</p><p><code>ff30c06063949456502145de51e914dd14eccc8eff322c37c80b12f4c6ad77ae</code></p></div>
 </div></section>
 <footer><div class="l">Code source et licences sur <a href="https://github.com/castelog836-art/givreos">GitHub</a>. Construit avec les paquets d'Ubuntu 24.04, sans lien officiel avec Ubuntu ni Canonical.</div></footer>
 <script>
 {
 // GitHub limite chaque fichier a 100 Mo : l'ISO est recollee ici, dans le navigateur.
-const NOM='givreos-1.1-amd64.iso',BASE='https://raw.githubusercontent.com/castelog836-art/givreos/f5c80c9a49e6ae432de8e1e75ee9868c512df4bd/ISO%20COMPILED/'+NOM+'.part';
-const PARTS=[["01", 99614720, "1b1dcc9e63ace53d3505b8bf42943fa54309feb426f64bcf4439cacda4a54bf7"], ["02", 99614720, "ac049dcbecd796777102109d856256ececfec524bedc13fc93c6901ea175f463"], ["03", 99614720, "19f16a04d7a9a1542404caa2eefd163e4b255a66b2dbc3fd7b720565de16d115"], ["04", 99614720, "3451687ec81525c518a868214477d1b9c824af0b567104c772fd2e41be225a2b"], ["05", 99614720, "e900100823bba7fa8cd58ab0665f47e31b07bb287ed6488ad9afd6e80c51b065"], ["06", 99614720, "9529245435e97c5bf443dcc053a7b587f378dc3d50df4af7185135ecad7135af"], ["07", 99614720, "a3e748eb2b570297cbd160b4abf67bc795ad4219d4287a30b7ec31117d53e8db"], ["08", 99614720, "38f17c8435431da92afdfe7281937a5c2f1e978c648f477eb88ecddfa6b7a4cd"], ["09", 99614720, "ff3935976949a171f7f19e5f2f6993d9a4fc008a8275fb10121f7403ab0b2c30"], ["10", 99614720, "b0631c1adefde1f7ffe037aabb52673ce65f5497df5e99a294e19ebd15f9fc89"], ["11", 92141568, "8fd683a516016582dfdc5847330da22c5cf202f748315c39f517cc8aabe606c3"]],TOTAL=PARTS.reduce((s,p)=>s+p[1],0);
+const NOM='givreos-2.0-amd64.iso',BASE='https://raw.githubusercontent.com/castelog836-art/givreos/89af60ae91a59ae043cb4164c79a918132d39b8b/ISO%20COMPILED/'+NOM+'.part';
+const PARTS=[["01", 99614720, "ccc72dc31fb50613fd12c29493e765cd40c79a3fd3a6659c79b693d9ba9a5919"], ["02", 99614720, "af981a6b75f05b9a8338169496413371ecb30cad575351a272ff9f9cadea3610"], ["03", 99614720, "3e7422318ff81f4c9eda61bc405992ef7eea2e2d42e7d90d42ec826c38a23ada"], ["04", 99614720, "3a79db725a8473a763d3b6e8251d0987e0e211cee26d00d2083f292c5d51aa7d"], ["05", 99614720, "4b0514c26bc57be4e3174885c5bcbea3724a931776edb5ab783c5a01c86898be"], ["06", 99614720, "5653f11627528f179b47ce8ff505cd4d98930b078279ffb9600b566423622eeb"], ["07", 99614720, "5832b2195f41c35c39771cd54388abe044a368d6cb95e8e00c109b3b556e9725"], ["08", 99614720, "11de57148d564c73f4a63479eee0b4e8156ac59a9f1aeffad5afc121cfa32188"], ["09", 99614720, "644eea3989be83322d564a3ccd48d1e838c1f3de31ddfea296dfd8dccf9229fe"], ["10", 99614720, "ad8a627f29309b5cfca2946641a25f88d7a53c0cb0556cd5a7c0082b7a71b3ca"], ["11", 99614720, "665dae7158fbe9f065a32e9880d8c3985dd9bc33e34e6708aebe90b88a233ade"], ["12", 99614720, "c3bfa401e4a3e72e37de755f20a633e6271904fae2e9c9791339f1f77b9d51c7"], ["13", 99614720, "ad201862c14499808d339b9a656691bafaf9f7367d3f3f4a18eed357c8678243"], ["14", 63961088, "66a624ab98b23e4d438fa043eef24b31a01b4d410fc876c6b174c4f9de6fcb29"]],TOTAL=PARTS.reduce((s,p)=>s+p[1],0);
 const $=i=>document.getElementById(i),go=$('go'),mo=n=>Math.round(n/1e6).toLocaleString('fr-FR');
 let actif=false,debut=0;
 const dire=t=>{$('txt').textContent=t};
