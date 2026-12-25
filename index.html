@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GivreOS – Télécharger</title>
+<meta name="description" content="GivreOS, une distribution Linux en français avec un bureau aux couleurs de glace. Téléchargement de l'ISO en un seul fichier.">
+<meta property="og:title" content="GivreOS"><meta property="og:image" content="bureau.jpg">
+<link rel="icon" href="logo.svg">
+<style>
+:root{color-scheme:dark;--nuit:#07111d;--bleu:#0f2236;--glace:#8be9fb;--texte:#eaf6fb;--doux:#b3cbd9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nuit);color:var(--texte);font:17px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
+a{color:var(--glace)}h1,h2,h3,p{margin:0}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin-bottom:22px}
+.l{max-width:1120px;margin:auto;padding:0 24px}
+header{min-height:min(860px,96vh);background:linear-gradient(#07111d66,#07111d00 40%,#07111d 99%),url(fond.jpg) center 40%/cover;display:flex;align-items:center;padding:48px 0 90px}
+header .l{width:100%}
+.nom{display:flex;align-items:center;gap:18px}.nom img{width:76px;height:76px}
+h1{font-size:clamp(46px,8vw,84px);line-height:1;letter-spacing:-.03em}
+.intro{font-size:clamp(18px,2.2vw,22px);max-width:33em;margin:22px 0 30px;text-shadow:0 1px 12px #07111d}
+button{font-family:inherit;font-size:19px;font-weight:600;line-height:1;padding:19px 30px;border:0;border-radius:12px;background:var(--glace);color:#06202e;cursor:pointer}
+button:hover{background:#b5f2fd}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{background:#4b7285;color:#dff;cursor:default}
+.sous{font-size:15px;margin-top:12px;text-shadow:0 1px 10px #07111d}
+#etat{max-width:560px;margin-top:24px;background:#07111de0;border-radius:12px;padding:18px 20px}
+#etat p{font-variant-numeric:tabular-nums}
+progress{width:100%;height:12px;margin-top:12px;appearance:none;border:0;border-radius:6px;overflow:hidden;background:#24435b}
+progress::-webkit-progress-bar{background:#24435b}progress::-webkit-progress-value{background:var(--glace)}progress::-moz-progress-bar{background:var(--glace)}
+section{padding:64px 0}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 24px 70px #000a}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:44px}
+ol{margin:12px 0 0;padding-left:22px}li{margin:7px 0}
+.bleu{background:var(--bleu)}
+.alerte{background:#ffd27a;color:#2a1c00;padding:30px 0}.alerte p{max-width:60em}
+code{overflow-wrap:anywhere;font-size:14px;color:var(--doux)}summary{cursor:pointer;padding:10px 0}
+footer{padding:36px 0 60px;color:var(--doux);font-size:15px}
+</style></head><body>
+<header><div class="l">
+<div class="nom"><img src="logo.svg" alt=""><h1>GivreOS</h1></div>
+<p class="intro">Une distribution Linux en français, avec un bureau aux couleurs de glace. Elle s'installe sur un PC ou dans une machine virtuelle, et s'emporte sur une clé USB.</p>
+<button id="go" type="button">Télécharger l'ISO (1 Go)</button>
+<p class="sous">Version 1.1, pour PC et Mac Intel 64 bits. Un seul fichier.</p>
+<div id="etat" role="status" hidden><p id="txt"></p><progress id="barre" max="100" value="0"></progress></div>
+<noscript><p class="sous">Le téléchargement a besoin de JavaScript. Sinon, passe par <a href="https://github.com/castelog836-art/givreos/tree/main/ISO%20COMPILED">le dossier sur GitHub</a>.</p></noscript>
+</div></header>
+<section><div class="l"><figure><img src="bureau.jpg" width="1280" height="800" alt="Bureau de GivreOS : gestionnaire de fichiers ouvert devant des montagnes et une aurore boréale" loading="lazy"></figure></div></section>
+<section class="bleu"><div class="l"><h2>Une fois l'ISO téléchargée</h2><div class="deux">
+<div><h3>Dans VirtualBox</h3><ol><li>Crée une machine Linux, Ubuntu (64-bit), avec 4 Go de mémoire et un disque de 20 Go.</li><li>Choisis l'ISO, et coche « Skip Unattended Installation » si c'est proposé.</li><li>Démarre : l'installateur s'ouvre tout seul.</li></ol></div>
+<div><h3>Sur une clé USB</h3><ol><li>Prends une clé d'au moins 8 Go. Son contenu sera effacé.</li><li>Écris l'ISO dessus avec <a href="https://etcher.balena.io">balenaEtcher</a>.</li><li>Démarre l'ordinateur sur la clé. Tes fichiers et réglages y seront gardés.</li></ol></div>
+</div></div></section>
+<div class="alerte"><div class="l"><p><strong>L'installateur efface en entier le disque que tu choisis.</strong> Sauvegarde tes fichiers et commence par une machine virtuelle. GivreOS n'a été testé qu'en machine virtuelle pour l'instant.</p></div></div>
+<section><div class="l deux">
+<div><h2>Compatibilité</h2><p>PC et Mac Intel 64 bits, en BIOS ou en UEFI. Les Mac M1 et suivants et le Raspberry Pi ne sont pas pris en charge.</p></div>
+<div><h2>Vérifier le fichier</h2><p>Chaque morceau est contrôlé pendant le téléchargement. Empreinte SHA-256 de l'ISO :</p><p><code>32508ff18bb19e31cd513b345ddceb0046a0406ca267589069fb6de3819a2122</code></p></div>
+</div></section>
+<footer><div class="l">Code source et licences sur <a href="https://github.com/castelog836-art/givreos">GitHub</a>. Construit avec les paquets d'Ubuntu 24.04, sans lien officiel avec Ubuntu ni Canonical.</div></footer>
+<script>
+{
+// GitHub limite chaque fichier a 100 Mo : l'ISO est recollee ici, dans le navigateur.
+const NOM='givreos-1.1-amd64.iso',BASE='https://raw.githubusercontent.com/castelog836-art/givreos/f5c80c9a49e6ae432de8e1e75ee9868c512df4bd/ISO%20COMPILED/'+NOM+'.part';
+const PARTS=[["01", 99614720, "1b1dcc9e63ace53d3505b8bf42943fa54309feb426f64bcf4439cacda4a54bf7"], ["02", 99614720, "ac049dcbecd796777102109d856256ececfec524bedc13fc93c6901ea175f463"], ["03", 99614720, "19f16a04d7a9a1542404caa2eefd163e4b255a66b2dbc3fd7b720565de16d115"], ["04", 99614720, "3451687ec81525c518a868214477d1b9c824af0b567104c772fd2e41be225a2b"], ["05", 99614720, "e900100823bba7fa8cd58ab0665f47e31b07bb287ed6488ad9afd6e80c51b065"], ["06", 99614720, "9529245435e97c5bf443dcc053a7b587f378dc3d50df4af7185135ecad7135af"], ["07", 99614720, "a3e748eb2b570297cbd160b4abf67bc795ad4219d4287a30b7ec31117d53e8db"], ["08", 99614720, "38f17c8435431da92afdfe7281937a5c2f1e978c648f477eb88ecddfa6b7a4cd"], ["09", 99614720, "ff3935976949a171f7f19e5f2f6993d9a4fc008a8275fb10121f7403ab0b2c30"], ["10", 99614720, "b0631c1adefde1f7ffe037aabb52673ce65f5497df5e99a294e19ebd15f9fc89"], ["11", 92141568, "8fd683a516016582dfdc5847330da22c5cf202f748315c39f517cc8aabe606c3"]],TOTAL=PARTS.reduce((s,p)=>s+p[1],0);
+const $=i=>document.getElementById(i),go=$('go'),mo=n=>Math.round(n/1e6).toLocaleString('fr-FR');
+let actif=false,debut=0;
+const dire=t=>{$('txt').textContent=t};
+const avance=n=>{const v=n/((performance.now()-debut)/1000),r=Math.ceil((TOTAL-n)/v/60);$('barre').value=n/TOTAL*100;
+  dire(`${mo(n)} Mo sur ${mo(TOTAL)}, ${(v/1e6).toFixed(1).replace('.',',')} Mo/s, encore ${r<=1?'moins d’une minute':r+' minutes environ'}`)};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function morceau([num,taille,sha],fait){
+  for(let essai=1;;essai++){
+    try{
+      const r=await fetch(BASE+num,{cache:'no-store'});if(!r.ok)throw Error('réponse '+r.status);
+      const buf=new Uint8Array(taille),lit=r.body.getReader();let n=0;
+      for(;;){const{done,value}=await lit.read();if(done)break;if(n+value.length>taille)throw Error('taille');buf.set(value,n);n+=value.length;avance(fait+n)}
+      if(n!==taille||hex(await crypto.subtle.digest('SHA-256',buf))!==sha)throw Error('morceau abîmé');
+      return buf;
+    }catch(e){if(essai>=5)throw e;dire('Connexion coupée, nouvel essai…');await new Promise(f=>setTimeout(f,2000*essai))}
+  }
+}
+go.addEventListener('click',async()=>{
+  if(actif)return;let sortie=null,flux=null;
+  if(window.showSaveFilePicker){
+    try{sortie=await showSaveFilePicker({suggestedName:NOM,types:[{description:'Image disque ISO',accept:{'application/x-iso9660-image':['.iso']}}]});flux=await sortie.createWritable()}
+    catch(e){if(e.name==='AbortError')return;flux=null}
+  }
+  actif=true;go.disabled=true;go.textContent='Téléchargement en cours';$('etat').hidden=false;debut=performance.now();dire('Démarrage…');
+  const blobs=[];let fait=0;
+  try{
+    for(const p of PARTS){const b=await morceau(p,fait);if(flux)await flux.write(b);else blobs.push(new Blob([b]));fait+=p[1]}
+    if(flux){dire('Enregistrement…');await flux.close()}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(blobs,{type:'application/x-iso9660-image'}));a.download=NOM;document.body.append(a);a.click();a.remove()}
+    $('barre').value=100;dire(flux?'Terminé : '+NOM+' est enregistré et vérifié.':'Terminé et vérifié : ton navigateur enregistre '+NOM+'.');go.textContent='Télécharger à nouveau';
+  }catch(e){try{await flux?.abort()}catch{}dire('Le téléchargement a échoué ('+(e.name==='QuotaExceededError'?'pas assez de place sur le disque':e.message)+'). Vérifie ta connexion et ta place libre, puis réessaie.');go.textContent='Réessayer'}
+  actif=false;go.disabled=false;
+});
+addEventListener('beforeunload',e=>{if(actif)e.preventDefault()});
+}
+</script></body></html>
