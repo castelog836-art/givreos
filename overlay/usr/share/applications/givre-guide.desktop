@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Guide GivreOS
+Comment=Mode d'emploi hors connexion
+Exec=xdg-open /usr/share/givre/guide/index.html
+Icon=help-browser
+Categories=System;Documentation;

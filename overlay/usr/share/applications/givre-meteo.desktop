@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Météo
+Comment=Prévisions sur 7 jours
+Exec=givre-meteo
+Icon=weather-few-clouds
+Categories=Utility;

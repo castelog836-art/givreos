@@ -1,0 +1,12 @@
+desktop-image: "fond.png"
+title-text: ""
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
++ image { left = 50%-55 top = 7% width = 110 height = 110 file = "logo.png" }
++ label { left = 0 top = 7%+124 width = 100% height = 24 align = "center" color = "#eaf6fb" text = "GivreOS" }
++ boot_menu { left = 14% top = 30% width = 72% height = 52% item_color = "#d6e8f2" selected_item_color = "#ffffff" item_height = 26 item_padding = 12 item_spacing = 18 selected_item_pixmap_style = "choix_*.png" menu_pixmap_style = "cadre_*.png" scrollbar = false }
++ progress_bar { id = "__timeout__" left = 30% top = 86% width = 40% height = 18 show_text = true font_size = 16 text = "Demarrage dans %d s" text_color = "#ffffff" fg_color = "#2380b8" bg_color = "#0d2133" border_color = "#3c7a9c" }
++ label { left = 0 top = 93% width = 100% height = 20 align = "center" color = "#9fc3d4" text = "Fleches pour choisir, Entree pour demarrer" }

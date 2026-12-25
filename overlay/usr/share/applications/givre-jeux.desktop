@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Jeux de glace
+Comment=Hockey, casse-glace, mémoire et descente
+Exec=givre-jeux
+Icon=applications-games
+Categories=Game;

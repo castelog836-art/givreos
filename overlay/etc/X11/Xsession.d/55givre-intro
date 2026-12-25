@@ -1,0 +1,6 @@
+# Intro animee de GivreOS, avant l'ouverture du bureau. Une touche la passe.
+# Desactivable dans le Centre GivreOS, ou au demarrage avec givre.sansintro
+case " $(cat /proc/cmdline) " in
+  *" givre.sansintro "*|*" nomodeset "*) ;;
+  *) [ ! -f /usr/lib/givre/video.py ] || /usr/bin/python3 /usr/lib/givre/video.py intro >/dev/null 2>&1 || true ;;
+esac

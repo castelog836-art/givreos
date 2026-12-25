@@ -1,6 +1,6 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=2.0
+VERSION=3.0
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
@@ -39,6 +39,15 @@ PKGS=(
   # personnalisation et outils maison
   python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-vte-2.91 python3-cairo python3-psutil librsvg2-common pkexec
   apt-utils xcape plank conky-std xsnow picom redshift xfce4-clipman-plugin xfce4-screensaver libcanberra-gtk3-module sound-theme-freedesktop
+  # creation
+  blender krita inkscape kdenlive obs-studio audacity lmms darktable
+  # jeux
+  supertuxkart extremetuxracer minetest openttd xmoto neverball gcompris-qt godot3
+  # developpement et compatibilite
+  build-essential gdb cmake openjdk-21-jdk nodejs npm python3-pip python3-venv idle3 wine
+  # polices du monde, materiel, medias
+  fonts-noto-cjk fonts-noto-core linux-firmware-nvidia-graphics transmission-gtk flameshot mpv
+  socat libnotify-bin
   # entretien, securite, materiel, jeu
   timeshift gufw flatpak zram-tools earlyoom fwupd ubuntu-drivers-common gamemode mangohud
   cups cups-filters system-config-printer simple-scan sane-airscan ipp-usb
@@ -156,6 +165,7 @@ faire_iso() {
 local D=$1 ISO=$2 ESP=$3 W=$PWD/work G=$R/usr/lib/grub SHIM t m
 cp overlay/usr/share/givre/grub-fond.png $D/boot/grub/fond.png
 cp /usr/share/grub/unicode.pf2 $D/boot/grub/unicode.pf2
+mkdir -p $D/boot/grub/givre; cp overlay/usr/share/givre/grub-theme/* $D/boot/grub/givre/
 mkdir -p $D/.disk; echo "GivreOS $VERSION" > $D/.disk/info
 for t in i386-pc x86_64-efi i386-efi; do
   mkdir -p $D/boot/grub/$t
@@ -172,7 +182,7 @@ search --file --set=root /.disk/info
 set prefix=(\$root)/boot/grub
 EOF
 grub-mkimage -d $G/i386-efi -O i386-efi -p /boot/grub -c $W/efi.cfg -o $W/bootia32.efi \
-  part_gpt part_msdos fat iso9660 search search_fs_file normal configfile linux all_video gfxterm png font echo test
+  part_gpt part_msdos fat iso9660 search search_fs_file normal configfile linux all_video gfxterm gfxmenu png font echo test
 SHIM=$R/usr/lib/shim/shimx64.efi.signed.latest
 rm -f $W/efi.img; mkfs.fat -C -F 12 -n GIVRE-EFI $W/efi.img $ESP >/dev/null
 mmd -i $W/efi.img ::EFI ::EFI/BOOT

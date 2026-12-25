@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mémoire de glace
+Comment=Retrouve les paires
+Exec=givre-jeux memoire
+Icon=applications-games
+Categories=Game;LogicGame;
