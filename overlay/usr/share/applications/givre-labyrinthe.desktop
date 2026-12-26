@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Labyrinthe de glace
+Comment=Trouve la sortie avant le gel
+Exec=givre-jeux labyrinthe
+Icon=applications-games
+Categories=Game;

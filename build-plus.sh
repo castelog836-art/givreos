@@ -1,28 +1,31 @@
 #!/bin/bash
-# GivreOS : ISO en deux couches. La base (filesystem.squashfs d'une ISO precedente) reste identique,
-# les nouveautes vont dans live/givre-plus.squashfs. Bien plus rapide que build.sh, et la mise en ligne est courte.
-# sudo ./build-plus.sh ISO-DE-BASE preparer|emballer
+# GivreOS : ISO en couches. Chaque couche deja publiee reste identique (les morceaux en ligne resservent),
+# les nouveautes vont dans une couche de plus. Bien plus rapide que build.sh.
+#   sudo ./build-plus.sh preparer NOM filesystem.squashfs [givre-plus.squashfs ...]   (de la plus ancienne a la plus recente)
+#   sudo ./build-plus.sh emballer NOM            ex. : NOM=givre-plus2 (l'ordre alphabetique fait l'ordre des couches)
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"; . ./commun.sh
-C=${COUCHE:-$PWD/work/plus}; OV=$PWD/overlay; R=$C/m
-case $2 in
+C=${COUCHE:-$PWD/work/couches}; OV=$PWD/overlay; R=$C/m; NOM=$2; D=$C/arbre
+bas(){ local s="" f; for f in $(ls $C/bas | LC_ALL=C sort -r); do s="$s:$C/bas/$f"; done; echo "${s#:}"; }
+case $1 in
 preparer)
-  mkdir -p $C/{iso,base,up,wk,m}
-  mountpoint -q $C/base || { mount -o loop,ro "$1" $C/iso; mount -o loop,ro $C/iso/live/filesystem.squashfs $C/base; }
-  mountpoint -q $R || mount -t overlay givre -o lowerdir=$C/base,upperdir=$C/up,workdir=$C/wk $R
+  mkdir -p $C/{bas,up,wk,m} $D/live; n=0
+  for f in "${@:3}"; do n=$((n+1)); mkdir -p $C/bas/$n; mountpoint -q $C/bas/$n || mount -o loop,ro "$f" $C/bas/$n; ln -f "$f" $D/live/ 2>/dev/null || true; done
+  mountpoint -q $R || mount -t overlay givre -o lowerdir=$(bas),upperdir=$C/up,workdir=$C/wk $R
   monter_tout; trap umount_all EXIT
   printf '#!/bin/sh\nexit 101\n' > $R/usr/sbin/policy-rc.d; chmod +x $R/usr/sbin/policy-rc.d
   rm -f $R/etc/resolv.conf; cp /etc/resolv.conf $R/etc/resolv.conf
-  inroot dpkg --add-architecture i386; inroot apt-get update; installer_paquets "${PKGS_PLUS[@]}"
+  inroot dpkg --add-architecture i386; inroot apt-get update; installer_paquets "${PKGS_PLUS[@]}" "${PKGS_PLUS2[@]}"
   personnaliser; nettoyer;;
 emballer)
-  umount $R
-  python3 art/couche.py $C/base $C/up
-  D=$C/arbre; mkdir -p $D/live $D/boot/grub
-  ln -f $PWD/work/iso/live/{vmlinuz,initrd,filesystem.squashfs} $D/live/
-  mksquashfs $C/up $D/live/givre-plus.squashfs -noappend -comp ${COMP:-xz} -b 1M -no-progress
+  umount $R; mkdir -p $C/vide; mount -t overlay givre -o ro,lowerdir=$C/vide:$(bas) $R
+  python3 art/couche.py $R $C/up; umount $R
+  # l'initrd ne change pas d'une couche a l'autre : inutile de le stocker deux fois
+  [ "$(ls $C/bas | wc -l)" = 1 ] || rm -f $C/up/boot/initrd.img-*
+  mkdir -p $D/live $D/boot/grub; ln -f $PWD/work/iso/live/{vmlinuz,initrd} $D/live/
+  mksquashfs $C/up $D/live/$NOM.squashfs -noappend -comp ${COMP:-xz} -b 1M -no-progress
   cp iso/grub.cfg iso/32bits.cfg $D/boot/grub/
-  mount -t overlay givre -o ro,lowerdir=$C/up:$C/base $R
+  mount -t overlay givre -o ro,lowerdir=$C/up:$(bas) $R
   cp $R/boot/memtest86+x64.bin $D/boot/memtest.bin; cp $R/boot/memtest86+x64.efi $D/boot/memtest.efi
   ( cd $D && find live -type f -exec sha256sum {} + > SHA256SUMS )
   faire_iso $D "$PWD/givreos-$VERSION-amd64.iso" 10240; umount $R;;

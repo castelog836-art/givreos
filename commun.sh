@@ -1,6 +1,6 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=6.0
+VERSION=8.0
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
@@ -67,6 +67,9 @@ PKGS_PLUS=(
   espeak-ng slop
 )
 
+# troisieme couche (8.0) : simulateurs, livres, musique
+PKGS_PLUS2=(flightgear torcs marble-qt mixxx hydrogen calibre qrencode)
+
 inroot() { # environnement propre : rien de la machine hote n'entre dans l'image
   chroot "$R" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive ${http_proxy:+http_proxy="$http_proxy"} "$@"
@@ -108,7 +111,7 @@ EOF
   inroot apt-get -y dist-upgrade
   # le chargeur est installe par givre-installer, sans ecrire dans la NVRAM
   printf 'grub-efi-amd64 grub2/update_nvram boolean false\n' | inroot debconf-set-selections
-  installer_paquets "${PKGS[@]}" "${PKGS_PLUS[@]}"
+  installer_paquets "${PKGS[@]}" "${PKGS_PLUS[@]}" "${PKGS_PLUS2[@]}"
 }
 
 # --- identite, reglages et theme ; $OV = dossier overlay
@@ -153,6 +156,7 @@ inroot sh -c '
   update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth 300
   update-alternatives --set default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth
   rm -f /etc/xdg/autostart/xscreensaver.desktop
+  [ ! -e /usr/share/applications/org.flightgear.FlightGear.desktop ] || { grep -q NoDisplay /usr/share/applications/flightgear.desktop || echo NoDisplay=true >> /usr/share/applications/flightgear.desktop; }
   chmod -x /etc/grub.d/20_memtest86+ 2>/dev/null || true # deja dans le menu de l ISO
   [ ! -f /etc/default/zramswap ] || sed -i "s/^#\?PERCENT=.*/PERCENT=50/;s/^#\?ALGO=.*/ALGO=zstd/" /etc/default/zramswap
   for t in hicolor GivreOS GivreOS-Base GivreOS-Clair; do gtk-update-icon-cache -qf /usr/share/icons/$t || true; done

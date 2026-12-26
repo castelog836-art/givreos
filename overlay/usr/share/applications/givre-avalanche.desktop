@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Avalanche
+Comment=Évite les blocs qui tombent
+Exec=givre-jeux avalanche
+Icon=applications-games
+Categories=Game;

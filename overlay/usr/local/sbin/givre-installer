@@ -21,8 +21,8 @@ erreur() {
 }
 [ "$(id -u)" = 0 ] || { echo "Lance : sudo givre-installer"; exit 1; }
 # le systeme live est fait de plusieurs couches : on recopie leur assemblage
-PLUS=/run/live/rootfs/givre-plus.squashfs
-if [ $WEB = 0 ] && [ -d "$PLUS/usr" ]; then
+PLUS=$(cd /run/live/rootfs 2>/dev/null && ls -d givre-*.squashfs 2>/dev/null | LC_ALL=C sort -r | sed 's#^#/run/live/rootfs/#' | paste -sd: || true)
+if [ $WEB = 0 ] && [ -n "$PLUS" ]; then
   mkdir -p /run/givre-source
   mountpoint -q /run/givre-source || mount -t overlay givre-source -o "ro,lowerdir=$PLUS:$SRC" /run/givre-source || { echo "ERREUR : lecture du système impossible." >&2; exit 1; }
   SRC=/run/givre-source

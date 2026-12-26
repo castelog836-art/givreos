@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Flocon, le manchot
+Comment=Un compagnon sur le bureau
+Exec=givre manchot on
+Icon=weather-snow
+Categories=Utility;
