@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Lecture à voix haute
+Comment=Lit un texte dans cinq langues
+Exec=givre-voix
+Icon=audio-volume-high
+Categories=Utility;Accessibility;

@@ -1,4 +1,4 @@
-# GivreOS 3.1
+# GivreOS 6.0
 
 Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
@@ -6,13 +6,24 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (3,6 Go) en un seul fichier.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (6,5 Go) en un seul fichier.
 
-Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (7,2 Go libres nécessaires).
+Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (13,0 Go libres nécessaires).
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `789480d4d5f132d1c749a2749fc6fbe14b1368c5b36118bcee466b8c7f290fef`
+SHA-256 : `a95a5eda65eb861f25b364c0e0a242b0c65cc9025df3d8fa4f2a1d2c3f6d6f05`
+
+## Nouveautés de la version 6.0
+
+- **Grands jeux** : 0 A.D., Warzone 2100, Battle for Wesnoth, Hedgewars, Colobot, LinCity, Teeworlds, Pingus, Frozen Bubble.
+- **Apprendre et créer** : Stellarium, Scratch 1.4, Tux Paint et ses tampons, TuxMath, MuseScore, Scribus, Sweet Home 3D.
+- **Ludothèque** (Windows + J) : tous les jeux au même endroit.
+- **Enregistreur d'écran** : tout l'écran ou une zone, avec le son.
+- **Lecture à voix haute** (Windows + H) : lit le texte sélectionné, en cinq langues.
+- **Deux intros** : Espace et Océan.
+
+![Ludothèque de GivreOS](givreos-ludotheque.png)
 
 ## Nouveautés de la version 3.1
 
@@ -59,8 +70,8 @@ Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (ter
 
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
-1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 40 Go.
-2. Choisis `givreos-3.1-amd64.iso` comme DVD et démarre.
+1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 50 Go.
+2. Choisis `givreos-6.0-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.
@@ -71,7 +82,7 @@ Un Mac M1 ou plus récent ne peut pas lancer cette version (processeur ARM).
 
 ## Sur une clé USB
 
-Il faut une clé d'au moins 16 Go. **Tout son contenu sera effacé.**
+Il faut une clé d'au moins 16 Go (32 Go conseillés). **Tout son contenu sera effacé.**
 
 1. Écris l'ISO avec [balenaEtcher](https://etcher.balena.io), ou Rufus en mode **Image DD**.
 2. Démarre l'ordinateur sur la clé (touche F12, F11, F9 ou Échap ; touche Option sur un Mac).

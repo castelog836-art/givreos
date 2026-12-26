@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Enregistreur d'écran
+Comment=Filme l'écran avec le son
+Exec=givre-film
+Icon=media-record
+Categories=AudioVideo;

@@ -1,6 +1,6 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=3.1
+VERSION=6.0
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
@@ -59,6 +59,12 @@ PKGS=(
 PKGS_PLUS=(
   wine32:i386 libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386 libgl1:i386 libpulse0:i386
   libfuse2t64 winetricks zenity power-profiles-daemon mesa-utils vulkan-tools memtest86+
+  # grands jeux
+  0ad wesnoth hedgewars warzone2100 colobot teeworlds pingus frozen-bubble lincity-ng
+  # apprendre et creer
+  stellarium tuxpaint tuxpaint-stamps-default tuxmath scratch musescore3 scribus sweethome3d
+  # voix et enregistrement
+  espeak-ng slop
 )
 
 inroot() { # environnement propre : rien de la machine hote n'entre dans l'image

@@ -28,6 +28,8 @@
       <property name="&lt;Primary&gt;&lt;Shift&gt;Escape" type="string" value="xfce4-taskmanager"/>
       <property name="&lt;Super&gt;l" type="string" value="xflock4"/>
       <property name="&lt;Super&gt;c" type="string" value="givre-centre"/>
+      <property name="&lt;Super&gt;h" type="string" value="givre-voix --selection"/>
+      <property name="&lt;Super&gt;j" type="string" value="givre-ludo"/>
       <property name="&lt;Super&gt;space" type="string" value="givre-recherche"/>
       <property name="&lt;Super&gt;b" type="string" value="givre-centre --page boutique"/>
       <property name="&lt;Super&gt;t" type="string" value="xfce4-terminal"/>
