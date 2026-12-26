@@ -12,7 +12,7 @@ THEMES = {  # nom : (theme GTK, titre, accent, accent clair, fond panneau)
     'clair': ('GivreOS-Clair', 'Clair', '#1f78b0', '#1f78b0', (.05, .12, .20)),
 }
 INTROS = '/usr/share/givre/intros'; ANIMES = '/usr/share/givre/fonds-animes'
-LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'surprise': 'Surprise', 'aucune': 'Aucune'}
+LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'espace': 'Espace', 'ocean': 'Océan', 'surprise': 'Surprise', 'aucune': 'Aucune'}
 LISTE_ANIMES = {'aucun': 'Aucun', 'neige-de-nuit': 'Neige de nuit', 'aurore': 'Aurore vivante', 'neige-de-jour': 'Neige de jour', 'neige-violette': 'Neige violette'}
 DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, transparence=False, nuit=False, sons=True, bienvenue=False)
 def lire():

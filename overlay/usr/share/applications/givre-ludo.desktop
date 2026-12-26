@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ludothèque
+Comment=Tous les jeux au même endroit
+Exec=givre-ludo
+Icon=applications-games
+Categories=Game;

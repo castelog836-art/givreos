@@ -127,6 +127,47 @@ def chalet(T=10):
         for j in range(16): a = (t*.32+j/16) % 1; c.set_source_rgba(.85, .88, 1, .30*(1-a)*lis((t-2)/1.5)); c.arc(x+90+a*130+20*math.sin(a*7+t), y-300-a*300, 12+a*50, 0, 7); c.fill()
         for a, b, q, ph in nei: c.set_source_rgba(1, 1, 1, .25+q*.6); c.arc((a+math.sin(t*.8+ph)*34) % W, (b+t*q*105) % H, 1+q*3.4, 0, 7); c.fill()
         titre(c, 'GivreOS', H*.40, 150, (t-3.4)/1.5, 4, (1, 1, 1), True, W*.16); titre(c, 'bien au chaud', H*.48, 42, (t-4.8)/1.1, 1, (1, .80, .48), False, W*.16); fin(c, t, T, 1, .9); yield s
+# --- 6. Espace : une planete de glace et ses anneaux passent devant les etoiles
+def espace(T=10):
+    r = random.Random(21); et = [(r.random()*W*1.3, r.random()*H, r.uniform(.3, 1), r.random()*6) for _ in range(620)]; an = [(r.random()*6.283, r.uniform(1.42, 2.25), r.uniform(1, 3.4), r.uniform(.35, 1)) for _ in range(1500)]
+    ba = [(r.uniform(-1, 1), r.uniform(.03, .10), r.uniform(-.10, .16)) for _ in range(26)]
+    for n in range(int(T*FPS)):
+        t = n/FPS; s, c = neuf(); ciel(c, (.008, .012, .04), (.03, .04, .12), (.02, .025, .08)); halo(c, W*.18, H*.3, 900, (.35, .22, .8), .16); halo(c, W*.85, H*.8, 800, (.1, .55, .7), .14)
+        for x, y, q, ph in et: c.set_source_rgba(.85, .93, 1, q*(.5+.5*math.sin(t*2+ph)**2)); c.arc((x-t*q*26) % (W*1.3)-60, y, .5+q*1.7, 0, 7); c.fill()
+        k = sortie(t/3.4); R = 250+30*lis((t-1)/7); X = W/2+(1-k)*900; Y = H*.40+(1-k)*330; inc = -.32
+        def anneau(devant):
+            c.save(); c.translate(X, Y); c.rotate(inc)
+            for a, d, q, l in an:
+                w = a+t*.55/d**1.5; dy = math.sin(w)
+                if (dy > 0) == devant: c.set_source_rgba(.62*l+.2, .85*l+.1, 1, .75*l); c.arc(math.cos(w)*d*R, dy*d*R*.24, q, 0, 7); c.fill()
+            c.restore()
+        anneau(False); halo(c, X, Y, R*1.75, (.3, .75, 1), .42)
+        c.save(); c.arc(X, Y, R, 0, 7); c.clip(); g = cairo.LinearGradient(X-R, Y-R, X+R, Y+R); [g.add_color_stop_rgb(q, *col) for q, col in ((0, (.88, .98, 1)), (.45, (.38, .74, .92)), (1, (.03, .09, .22)))]; c.set_source(g); c.paint(); c.translate(X, Y); c.rotate(inc)
+        for y, h, l in ba: c.set_source_rgba(*((1, 1, 1) if l > 0 else (0, .1, .3)), abs(l)*1.3); c.save(); c.translate(0, y*R); c.scale(R*1.1, h*R); c.arc(0, 0, 1, 0, 7); c.restore(); c.fill()
+        c.restore(); g = cairo.RadialGradient(X-R*.45, Y-R*.45, R*.5, X-R*.2, Y-R*.2, R*1.35); g.add_color_stop_rgba(0, 0, 0, .05, 0); g.add_color_stop_rgba(1, 0, 0, .05, .82); c.set_source(g); c.arc(X, Y, R+.5, 0, 7); c.fill(); anneau(True)
+        q = t-3.1
+        if 0 < q < 1.2: x = W*(1.05-q); y = H*(.06+q*.22); g = cairo.LinearGradient(x, y, x+330, y-100); g.add_color_stop_rgba(0, 1, 1, 1, .95); g.add_color_stop_rgba(1, .5, .8, 1, 0); c.set_source(g); c.set_line_width(4); c.move_to(x, y); c.line_to(x+330, y-72); c.stroke()
+        titre(c, 'GivreOS', H*.84, 150, (t-4)/1.6, 26); titre(c, 'une galaxie dans ton ordinateur', H*.91, 38, (t-5.4)/1.2, 2, (.72, .82, 1), False); fin(c, t, T, 1, 1); yield s
+# --- 7. Ocean : on remonte des profondeurs sous la banquise jusqu'a la lumiere
+def ocean(T=10):
+    r = random.Random(33); bu = [(r.random()*W, r.random()*H*1.2, r.uniform(1.5, 9), r.random()*6, r.uniform(.5, 1.4)) for _ in range(190)]; po = [(r.uniform(-900, 0), r.uniform(-150, 150), r.uniform(.6, 1.2), r.random()*6) for _ in range(46)]; ice = [(x, r.uniform(20, 150)) for x in range(-40, W+120, 74)]; me = [(W*.17, H*.74, 1), (W*.84, H*.62, .72), (W*.70, H*.95, .5)]
+    for n in range(int(T*FPS)):
+        t = n/FPS; s, c = neuf(); m = lis(t/5); ciel(c, (.02+.22*m, .10+.50*m, .20+.52*m), (.005, .03, .08+.06*m), (.01+.03*m, .07+.17*m, .15+.22*m))
+        for i in range(9):
+            x = W*(i+.5)/9+90*math.sin(t*.35+i*2); l = 60+40*math.sin(i*3+t*.5); g = cairo.LinearGradient(0, 0, 0, H*.95); g.add_color_stop_rgba(0, .7, 1, 1, .20*m); g.add_color_stop_rgba(1, .7, 1, 1, 0); c.set_source(g); c.move_to(x-l*.4, 0); c.line_to(x+l*.4, 0); c.line_to(x+l*2-220, H); c.line_to(x-l*2-220, H); c.fill()
+        h = -190+190*m; c.move_to(-50, -10); c.line_to(-50, h+60)
+        for x, d in ice: c.line_to(x, h+d+40); c.line_to(x+37, h+d*.35+30)
+        c.line_to(W+150, -10); g = cairo.LinearGradient(0, 0, 0, 200); g.add_color_stop_rgb(0, .93, .99, 1); g.add_color_stop_rgb(1, .45, .82, .93); c.set_source(g); c.fill()
+        for x, y, k, ph in po:
+            X = x+(t-1.2)*330; Y = H*.34+y+26*math.sin(t*2+ph); q = 17*k; b = math.sin(t*11+ph)*.4
+            if -60 < X < W+60: c.set_source_rgba(.80, .96, 1, .85); c.save(); c.translate(X, Y); c.scale(q, q*.42); c.arc(0, 0, 1, 0, 7); c.restore(); c.fill(); c.move_to(X-q*.8, Y); c.line_to(X-q*1.7, Y-q*.5+b*q); c.line_to(X-q*1.7, Y+q*.5+b*q); c.fill()
+        for x, y, k in me:
+            Y = y-t*32*k+22*math.sin(t*1.3+x); p = .5+.5*math.sin(t*2.4+x); w = 105*k*(1-.16*p); hh = 92*k*(1+.14*p); halo(c, x, Y, 260*k, (.55, .55, 1), .34); c.set_line_width(4*k); c.set_line_cap(cairo.LINE_CAP_ROUND)
+            for j in range(7):
+                c.move_to(x+(j-3)*w*.27, Y); c.set_source_rgba(.75, .78, 1, .5); [c.line_to(x+(j-3)*w*.27+math.sin(t*2.6+j+z*.55)*z*3.2*k, Y+z*22*k) for z in range(1, 12)]; c.stroke()
+            g = cairo.LinearGradient(0, Y-hh, 0, Y); g.add_color_stop_rgba(0, .92, .93, 1, .9); g.add_color_stop_rgba(1, .52, .55, 1, .45); c.set_source(g); c.save(); c.translate(x, Y); c.scale(w, hh); c.arc(0, 0, 1, math.pi, 0); c.restore(); c.close_path(); c.fill()
+        for x, y, q, ph, v in bu: yy = (y-t*v*120) % (H*1.2)-60; xx = x+math.sin(t*2+ph)*14; c.set_source_rgba(.85, .98, 1, .28); c.arc(xx, yy, q, 0, 7); c.fill(); c.set_source_rgba(1, 1, 1, .7); c.arc(xx-q*.3, yy-q*.3, q*.24, 0, 7); c.fill()
+        titre(c, 'GivreOS', H*.60, 170, (t-3.6)/1.6, 10); titre(c, 'sous la glace, tout un monde', H*.68, 40, (t-5)/1.2, 2, (.72, 1, .95), False); fin(c, t, T, 1, 1); yield s
 # --- musique
 class Son:
     def __init__(s, T): s.x = np.zeros((int(T*F)+F*3, 2)); s.T = T
@@ -166,11 +207,18 @@ def musique(nom, T, p):
         for i in range(24): s.n(hz((33, 33, 45, 33, 36, 48)[i % 6]), i*.16, .22, .42, 0, 'basse')
         for i in range(12): s.n(48, i*.32, .25, .6, 0, 'boum'); s.n(hz(69+[0, 3, 7, 10, 12, 15][i % 6]), .16+i*.32, .3, .16, (-1)**i*.6)
         s.n(7, 1.6, 2.3, .42, 0, 'souffle'); s.n(36, 3.9, 2.8, 1.3, 0, 'boum'); [s.n(hz(m), 3.9, 3.4, .28, 0, 'nappe') for m in (45, 52, 57, 64, 69)]; [s.n(hz(m), 3.95+i*.12, 2.2, .24, 0) for i, m in enumerate((81, 88, 93))]
+    elif nom == 'espace':
+        for t, a in ((0, (33, 45, 52, 59)), (3, (41, 48, 57, 64)), (6, (36, 48, 55, 64, 71))): [s.n(hz(m), t, 3.8, .24, 0, 'nappe') for m in a]
+        s.n(9, 2.2, 1.0, .2, .4, 'souffle'); s.n(36, 3.9, 2.8, .9, 0, 'boum'); [s.n(hz(m), .8+i*.42, 2.6, .20, (-1)**i*.8) for i, m in enumerate((69, 76, 83, 81, 88, 83, 76, 84, 91, 88, 95, 91, 84, 88, 96))]
+    elif nom == 'ocean':
+        s.n(1, 0, T, .22, 0, 'vent')
+        for t, a in ((0, (38, 50, 57)), (2.5, (43, 50, 59)), (5, (45, 52, 61)), (7, (38, 54, 57, 62))): [s.n(hz(m), t, 3.3, .26, 0, 'nappe') for m in a]
+        [s.n(hz(m), 1+i*.5, 2.8, .22, (-1)**i*.6) for i, m in enumerate((74, 78, 81, 79, 83, 86, 85, 81, 88, 90, 86, 93, 90))]; [s.n(hz(97+i*2 % 9), .5+i*.83, .25, .09, (-1)**i*.9) for i in range(10)]
     else:
         s.n(1, 0, T, .24, 0, 'vent'); mel = ((0, 67), (.55, 72), (1.1, 76), (2.0, 74), (2.55, 72), (3.3, 69), (4.1, 72), (4.65, 76), (5.2, 79), (6.1, 77), (6.65, 76), (7.3, 72))
         [s.n(hz(m+12), .7+t, 1.7, .25, .2) for t, m in mel]; [[s.n(hz(m), .7+t, 2.3, .20, 0, 'nappe') for m in a] for t, a in ((0, (48, 55, 64)), (2, (45, 52, 60)), (4, (41, 57, 65)), (6, (43, 55, 59)), (7.4, (48, 55, 64)))]
     s.garder(p)
-TOUT = dict(cristal=cristal, aurore=aurore, retro=retro, vitesse=vitesse, chalet=chalet)
+TOUT = dict(cristal=cristal, aurore=aurore, retro=retro, vitesse=vitesse, chalet=chalet, espace=espace, ocean=ocean)
 if __name__ == '__main__':
     D = sys.argv[1]; os.makedirs(D, exist_ok=True)
     for nom in sys.argv[2:] or TOUT:

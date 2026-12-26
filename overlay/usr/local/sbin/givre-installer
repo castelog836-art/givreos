@@ -37,7 +37,7 @@ SUPPORT=$(findmnt -rno SOURCE /run/live/medium 2>/dev/null || true)
 PARENT=$(lsblk -no PKNAME "$SUPPORT" 2>/dev/null | head -1)
 lister() {
   lsblk -dnbpo NAME,SIZE,TYPE,RO | while read -r n s t ro; do
-    [ "$t" = disk ] && [ "$ro" = 0 ] && [ "$s" -ge 22000000000 ] || continue
+    [ "$t" = disk ] && [ "$ro" = 0 ] && [ "$s" -ge 32000000000 ] || continue
     [ "$n" = "$SUPPORT" ] || [ "$n" = "/dev/$PARENT" ] && continue
     case $n in /dev/zram*|/dev/fd*) continue;; esac
     echo "$n"
@@ -96,7 +96,7 @@ Sauvegarde tes fichiers avant de continuer." 17 70 || exit 0
     setxkbmap "${CL%%:*}" "$v" 2>/dev/null || true
   fi
   mapfile -t D < <(lister)
-  [ ${#D[@]} -gt 0 ] || erreur "Aucun disque d'au moins 22 Go n'a été trouvé."
+  [ ${#D[@]} -gt 0 ] || erreur "Aucun disque d'au moins 32 Go n'a été trouvé."
   M=(); for d in "${D[@]}"; do M+=("$d" "$(decrire "$d")"); done
   DISQUE=$(whiptail --title "$T" --menu "Disque à EFFACER :" 18 74 8 \
      "${M[@]}" 3>&1 1>&2 2>&3) || exit 0

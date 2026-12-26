@@ -1,0 +1,6 @@
+# Le lanceur Debian de Warzone 2100 isole le jeu avec bubblewrap, qu'Ubuntu bloque sans ce profil.
+abi <abi/4.0>,
+include <tunables/global>
+profile givre-warzone2100 /usr/games/warzone2100 flags=(unconfined) {
+  userns,
+}

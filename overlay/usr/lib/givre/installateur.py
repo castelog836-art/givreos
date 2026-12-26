@@ -53,7 +53,7 @@ class Installateur(Gtk.Window):
             r = Gtk.RadioButton.new_from_widget(g); g = g or r; x = boite(False, 14, border_width=8); x.pack_start(icone('drive-removable-media' if d['usb'] else 'drive-harddisk', 40), False, False, 0); y = boite(True, 2); y.pack_start(texte(f'{d["modele"] or "Disque"}, {d["taille"]}'), False, False, 0)
             y.pack_start(texte(d['nom'] + (' (USB)' if d['usb'] else '') + (', contient : ' + d['contenu'] if d['contenu'] else ', vide'), 'sous'), False, False, 0); x.pack_start(y, True, True, 0); r.add(x); r.d = d; r.get_style_context().add_class('carte'); r.connect('toggled', lambda w: w.get_active() and s.prendre(w.d)); s.dl.pack_start(r, False, False, 0)
         if ds: s.prendre(ds[0])
-        else: s.dl.pack_start(texte("Aucun disque d'au moins 22 Go n'a été trouvé. Dans une machine virtuelle, ajoute un disque de 40 Go."), False, False, 0); s.suiv.set_sensitive(False)
+        else: s.dl.pack_start(texte("Aucun disque d'au moins 32 Go n'a été trouvé. Dans une machine virtuelle, ajoute un disque de 40 Go."), False, False, 0); s.suiv.set_sensitive(False)
         s.dl.show_all()
     def prendre(s, d): s.choix = d
     def p_compte(s):
