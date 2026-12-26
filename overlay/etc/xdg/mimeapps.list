@@ -1,0 +1,10 @@
+[Default Applications]
+application/x-ms-dos-executable=givre-windows.desktop
+application/x-msdos-program=givre-windows.desktop
+application/vnd.microsoft.portable-executable=givre-windows.desktop
+application/x-msdownload=givre-windows.desktop
+application/x-msi=givre-windows.desktop
+application/x-ms-installer=givre-windows.desktop
+application/vnd.appimage=givre-appimage.desktop
+application/x-appimage=givre-appimage.desktop
+application/x-iso9660-appimage=givre-appimage.desktop

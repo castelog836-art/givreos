@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Programmes Windows
+Comment=Ouvre des fichiers .exe et .msi
+Exec=givre-windows %f
+Icon=application-x-executable
+Categories=Utility;
+MimeType=application/x-ms-dos-executable;application/x-msdos-program;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;application/x-ms-installer;

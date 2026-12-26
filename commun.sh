@@ -1,6 +1,6 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=3.0
+VERSION=3.1
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
@@ -55,6 +55,12 @@ PKGS=(
   virtualbox-guest-utils virtualbox-guest-x11 open-vm-tools-desktop spice-vdagent qemu-guest-agent
 )
 
+# compatibilite : programmes 32 bits, Windows, AppImage ; energie et diagnostics
+PKGS_PLUS=(
+  wine32:i386 libgl1-mesa-dri:i386 mesa-vulkan-drivers:i386 libgl1:i386 libpulse0:i386
+  libfuse2t64 winetricks zenity power-profiles-daemon mesa-utils vulkan-tools memtest86+
+)
+
 inroot() { # environnement propre : rien de la machine hote n'entre dans l'image
   chroot "$R" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin \
     LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive ${http_proxy:+http_proxy="$http_proxy"} "$@"
@@ -91,11 +97,12 @@ EOF
   printf 'Package: snapd\nPin: release *\nPin-Priority: -10\n' > "$R/etc/apt/preferences.d/givre-sans-snap"
   printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
   cp /etc/resolv.conf "$R/etc/resolv.conf"
+  inroot dpkg --add-architecture i386
   inroot apt-get update
   inroot apt-get -y dist-upgrade
   # le chargeur est installe par givre-installer, sans ecrire dans la NVRAM
   printf 'grub-efi-amd64 grub2/update_nvram boolean false\n' | inroot debconf-set-selections
-  installer_paquets "${PKGS[@]}"
+  installer_paquets "${PKGS[@]}" "${PKGS_PLUS[@]}"
 }
 
 # --- identite, reglages et theme ; $OV = dossier overlay
@@ -140,6 +147,7 @@ inroot sh -c '
   update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth 300
   update-alternatives --set default.plymouth /usr/share/plymouth/themes/givre/givre.plymouth
   rm -f /etc/xdg/autostart/xscreensaver.desktop
+  chmod -x /etc/grub.d/20_memtest86+ 2>/dev/null || true # deja dans le menu de l ISO
   [ ! -f /etc/default/zramswap ] || sed -i "s/^#\?PERCENT=.*/PERCENT=50/;s/^#\?ALGO=.*/ALGO=zstd/" /etc/default/zramswap
   for t in hicolor GivreOS GivreOS-Base GivreOS-Clair; do gtk-update-icon-cache -qf /usr/share/icons/$t || true; done
   update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/GivreOS-Cursors/cursor.theme 200

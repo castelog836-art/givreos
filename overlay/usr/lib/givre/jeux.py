@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Jeux de glace : hockey, casse-glace et memoire. jeux.py [hockey|casse|memoire]"""
+"""Jeux de glace : jeux.py [hockey|casse|memoire|serpent|quatre]"""
 import json, math, os, random, sys; sys.path.insert(0, '/usr/lib/givre')
 import gi; gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
@@ -201,10 +201,121 @@ class Memoire(Jeu):
             else: cristal(c, 0, 0, 30, 0, (.32, .62, .80))
             c.restore()
         if len(s.ok) == 24: s.voile(c, 'Bravo !', f'{s.coups} coups en {int(s.tps)//60}:{int(s.tps)%60:02d}', f'Record : {s.rec} coups', 'Clic pour rejouer')
+class Serpent(Jeu):
+    NOM = 'Serpent de glace'; W, H = 800, 640; N, M = 25, 18
+    def debut(s): s.etat = 'titre'; s.neuf()
+    def neuf(s): s.c = [(6-i, 9) for i in range(4)]; s.d = (1, 0); s.file = []; s.pts = 0; s.t0 = 0; s.or_ = None; s.pousse = 0; s.fruit = s.libre()
+    def libre(s): L = [(x, y) for x in range(s.N) for y in range(s.M) if (x, y) not in s.c and (x, y) != getattr(s, 'fruit', None)]; return random.choice(L) if L else None
+    def touche(s, n):
+        d = {'up': (0, -1), 'w': (0, -1), 'z': (0, -1), 'down': (0, 1), 's': (0, 1), 'left': (-1, 0), 'a': (-1, 0), 'q': (-1, 0), 'right': (1, 0), 'd': (1, 0)}.get(n)
+        if s.etat != 'jeu':
+            if n in ('space', 'return'): s.clic(0, 0)
+            elif n != 'p' or s.etat != 'pause': return
+            else: s.etat = 'jeu'
+        elif n == 'p': s.etat = 'pause'
+        elif d and len(s.file) < 3:
+            a = s.file[-1] if s.file else s.d
+            if d[0] != -a[0] or d[1] != -a[1]: s.file.append(d)
+    def clic(s, x, y):
+        if s.etat == 'fin': s.neuf()
+        s.etat = 'jeu'
+    def pas(s, dt):
+        if s.etat != 'jeu': return
+        s.t0 += dt; v = max(.065, .15-.003*(s.pts//10))
+        if s.or_: s.or_[1] -= dt; s.or_ = s.or_ if s.or_[1] > 0 else None
+        if s.t0 < v: return
+        s.t0 = 0; s.d = s.file.pop(0) if s.file else s.d; t = (s.c[0][0]+s.d[0], s.c[0][1]+s.d[1]); corps = s.c if s.pousse else s.c[:-1]
+        if not (0 <= t[0] < s.N and 0 <= t[1] < s.M) or t in corps: s.etat = 'fin'; R.jouer('dialog-error'); s.rec = max(s.pts, records().get('serpent', 0)); records(serpent=s.rec); return
+        s.c.insert(0, t)
+        if t == s.fruit:
+            s.pts += 10; s.pousse += 2; R.jouer('flocon'); s.fruit = s.libre()
+            if s.pts % 50 == 0 and s.libre(): s.or_ = [s.libre(), 6]
+        elif s.or_ and t == s.or_[0]: s.pts += 50; s.or_ = None; R.jouer('complete')
+        if s.pousse: s.pousse -= 1
+        else: s.c.pop()
+    def dessin(s, c):
+        c.set_source_rgb(.04, .11, .19); c.paint(); ecrit(c, f'{s.pts} points', 26, 42, 22, centre=False); ecrit(c, 'P : pause', s.W-120, 42, 16, (.6, .75, .85), False, 0); k = 30; ox, oy = 25, 70
+        for x in range(s.N):
+            for y in range(s.M): c.set_source_rgb(*((.10, .22, .33) if (x+y) % 2 else (.12, .25, .37))); c.rectangle(ox+x*k, oy+y*k, k, k); c.fill()
+        n = len(s.c)
+        for i, (x, y) in reversed(list(enumerate(s.c))): a = 1-.55*i/n; c.set_source_rgb(.30*a+.05, .78*a, .95*a); rond(c, ox+x*k+1.5, oy+y*k+1.5, k-3, k-3, 9); c.fill()
+        x, y = s.c[0]; c.set_source_rgb(.02, .08, .14); dx, dy = s.d
+        for q in (-1, 1): c.arc(ox+x*k+15+dx*5+dy*6*q, oy+y*k+15+dy*5+dx*6*q, 3, 0, 7); c.fill()
+        if s.fruit: cristal(c, ox+s.fruit[0]*k+15, oy+s.fruit[1]*k+15, 13, 0, (1, 1, 1))
+        if s.or_: cristal(c, ox+s.or_[0][0]*k+15, oy+s.or_[0][1]*k+15, 12+2*math.sin(s.or_[1]*8), s.or_[1], (1, .82, .35))
+        if s.etat == 'titre': s.voile(c, s.NOM, 'Flèches pour diriger le serpent', 'Flocon : 10 points. Flocon doré : 50 points', 'Espace pour commencer', f"Record : {records().get('serpent', 0)}")
+        elif s.etat == 'pause': s.voile(c, 'Pause', 'P pour reprendre')
+        elif s.etat == 'fin': s.voile(c, 'Perdu !', f'{s.pts} points', f'Record : {s.rec}', 'Espace pour rejouer')
+LIGNES = [[(x+i*dx, y+i*dy) for i in range(4)] for x in range(7) for y in range(6) for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)) if 0 <= x+3*dx < 7 and 0 <= y+3*dy < 6]
+class Quatre(Jeu):
+    NOM = 'Quatre glaçons'; W, H = 760, 700
+    def debut(s): s.mode = 0; s.vic = [0, 0]; s.neuf()
+    def neuf(s): s.g = {}; s.tour = 1; s.fin = None; s.anim = None; s.col = 3; s.att = 0; s.ligne = []
+    def haut(s, x): return next((y for y in range(5, -1, -1) if (x, y) not in s.g), None)
+    def gagne(s, g, j): return next((l for l in LIGNES if all(g.get(p) == j for p in l)), None)
+    def note(s, g):
+        t = 0
+        for l in LIGNES:
+            v = [g.get(p, 0) for p in l]; a, b = v.count(2), v.count(1)
+            if a and b: continue
+            if a == 4: return 100000
+            if b == 4: return -100000
+            t += (0, 1, 6, 30)[a]-(0, 1, 6, 34)[b]
+        return t+sum((g.get((3, y), 0) == 2)-(g.get((3, y), 0) == 1) for y in range(6))*3
+    def cherche(s, g, p, a, b, j):
+        n = s.note(g)
+        if p == 0 or abs(n) > 50000 or len(g) == 42: return n*(1+p*.01), None
+        m = None
+        for x in (3, 2, 4, 1, 5, 0, 6):
+            y = next((y for y in range(5, -1, -1) if (x, y) not in g), None)
+            if y is None: continue
+            g[(x, y)] = j; v, _ = s.cherche(g, p-1, a, b, 3-j); del g[(x, y)]
+            if m is None or (v > m[0] if j == 2 else v < m[0]): m = (v, x)
+            if j == 2: a = max(a, v)
+            else: b = min(b, v)
+            if a >= b: break
+        return m
+    def joue(s, x):
+        y = s.haut(x)
+        if y is not None: s.anim = [x, y, -1.0, 0, s.tour]
+    def touche(s, n):
+        if s.mode == 0 or s.fin:
+            if n in ('1', 'ampersand', 'plus', 'kp_1'): s.mode = 1; s.neuf()
+            elif n in ('2', 'eacute', 'quotedbl', 'kp_2'): s.mode = 2; s.neuf()
+        elif n == 'escape': s.mode = 0
+        elif n == 'left': s.col = max(0, s.col-1); s.sour = list(s.m)
+        elif n == 'right': s.col = min(6, s.col+1); s.sour = list(s.m)
+        elif n in ('space', 'return', 'down') and not s.anim and (s.mode == 2 or s.tour == 1): s.joue(s.col)
+    def clic(s, x, y):
+        if s.mode == 0 or s.fin: s.touche('1' if x < s.W/2 else '2')
+        elif not s.anim and (s.mode == 2 or s.tour == 1): s.joue(max(0, min(6, int((x-30)//100))))
+    def pas(s, dt):
+        if s.m != getattr(s, 'sour', None): s.col = max(0, min(6, int((s.m[0]-30)//100))); s.sour = list(s.m)
+        if s.anim:
+            a = s.anim; a[3] += 55*dt; a[2] += a[3]*dt
+            if a[2] >= a[1]:
+                s.g[(a[0], a[1])] = a[4]; s.anim = None; R.jouer('flocon'); l = s.gagne(s.g, a[4])
+                if l: s.ligne = l; s.vic[a[4]-1] += 1; s.fin = ('Tu as gagné !' if a[4] == 1 else "L'ordinateur gagne") if s.mode == 1 else f'Joueur {a[4]} gagne !'; R.jouer('complete' if s.mode == 2 or a[4] == 1 else 'dialog-error'); s.att = 1.4
+                elif len(s.g) == 42: s.fin = 'Égalité'; s.att = 1
+                else: s.tour = 3-s.tour; s.att = .35
+        elif s.att > 0: s.att -= dt
+        elif s.mode == 1 and s.tour == 2 and not s.fin: s.joue(s.cherche(s.g, 4, -1e9, 1e9, 2)[1])
+    def dessin(s, c):
+        COL = {1: (.45, .88, .98), 2: (1, .62, .38)}; c.set_source_rgb(.04, .10, .18); c.paint(); ecrit(c, f'{s.vic[0]} à {s.vic[1]}', s.W/2, 40, 24)
+        def jeton(x, y, j, a=1): c.set_source_rgba(*COL[j], a); c.arc(80+x*100, 145+y*92, 37, 0, 7); c.fill(); c.set_source_rgba(1, 1, 1, .35*a); c.set_line_width(4); c.arc(80+x*100, 145+y*92, 27, 0, 7); c.stroke()
+        if s.mode and not s.fin and not s.anim and (s.mode == 2 or s.tour == 1): c.set_source_rgb(*COL[s.tour]); x = 80+s.col*100; c.move_to(x-15, 64); c.line_to(x+15, 64); c.line_to(x, 84); c.fill()
+        c.set_source_rgb(.10, .30, .48); rond(c, 28, 94, 704, 566, 22); c.fill()
+        for x in range(7):
+            for y in range(6): c.set_source_rgb(.04, .12, .21); c.arc(80+x*100, 145+y*92, 38, 0, 7); c.fill()
+        for (x, y), j in s.g.items(): jeton(x, y, j)
+        if s.anim: jeton(s.anim[0], s.anim[2], s.anim[4])
+        for x, y in s.ligne: c.set_source_rgb(1, 1, 1); c.set_line_width(6); c.arc(80+x*100, 145+y*92, 38, 0, 7); c.stroke()
+        if s.fin and s.att <= 0: s.voile(c, s.fin, "1 : contre l'ordinateur     2 : à deux")
+        elif s.mode == 0: s.voile(c, s.NOM, 'Aligne quatre glaçons avant ton adversaire', "1 : contre l'ordinateur     2 : à deux", 'Souris, ou flèches et espace')
 class Choix(Gtk.Window):
     def __init__(s):
-        super().__init__(title='Jeux de glace', default_width=560, border_width=26, icon_name='applications-games', window_position=Gtk.WindowPosition.CENTER); b = Gtk.Box(orientation=1, spacing=12); l = Gtk.Label(); l.set_markup('<span size="xx-large" weight="bold">Jeux de glace</span>'); b.add(l)
-        for t, d, cmd in (('Descente givrée', 'Ski entre les sapins', ['givre-descente']), ('Hockey sur glace', "Seul contre l'ordinateur, ou à deux", ['givre-jeux', 'hockey']), ('Casse-glace', 'Brise tous les blocs, attrape les bonus', ['givre-jeux', 'casse']), ('Mémoire de glace', 'Retrouve les douze paires', ['givre-jeux', 'memoire']), ('SuperTuxKart', 'Courses de karts en 3D', ['supertuxkart']), ('Extreme Tux Racer', 'Le manchot dévale la montagne', ['etr'])):
+        super().__init__(title='Jeux de glace', default_width=560, border_width=26, icon_name='applications-games', window_position=Gtk.WindowPosition.CENTER); b = Gtk.Box(orientation=1, spacing=8); l = Gtk.Label(); l.set_markup('<span size="xx-large" weight="bold">Jeux de glace</span>'); b.add(l)
+        for t, d, cmd in (('Descente givrée', 'Ski entre les sapins', ['givre-descente']), ('Hockey sur glace', "Seul contre l'ordinateur, ou à deux", ['givre-jeux', 'hockey']), ('Casse-glace', 'Brise tous les blocs, attrape les bonus', ['givre-jeux', 'casse']), ('Mémoire de glace', 'Retrouve les douze paires', ['givre-jeux', 'memoire']), ('Serpent de glace', 'Avale les flocons sans te mordre', ['givre-jeux', 'serpent']), ('Quatre glaçons', "Aligne quatre pièces, seul ou à deux", ['givre-jeux', 'quatre']), ('SuperTuxKart', 'Courses de karts en 3D', ['supertuxkart']), ('Extreme Tux Racer', 'Le manchot dévale la montagne', ['etr'])):
             k = Gtk.Button(); k.add(Gtk.Label(use_markup=True, xalign=0, label=f'<b>{t}</b>\n<small>{d}</small>', margin=8)); k.connect('clicked', lambda _, c: R.lancer(*c), cmd); b.add(k)
         s.add(b); s.connect('destroy', Gtk.main_quit); s.show_all()
-if __name__ == '__main__': GLib.set_prgname('givre-jeux'); {'hockey': Hockey, 'casse': Casse, 'memoire': Memoire}.get((sys.argv[1:] or [''])[0], Choix)(); Gtk.main()
+if __name__ == '__main__': GLib.set_prgname('givre-jeux'); {'hockey': Hockey, 'casse': Casse, 'memoire': Memoire, 'serpent': Serpent, 'quatre': Quatre}.get((sys.argv[1:] or [''])[0], Choix)(); Gtk.main()

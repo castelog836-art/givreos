@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action><icon>utilities-terminal</icon><name>Ouvrir un terminal ici</name><unique-id>givre-0</unique-id><command>exo-open --working-directory %f --launch TerminalEmulator</command><description></description><patterns>*</patterns><startup-notify/><directories/></action>
+<action><icon>givre</icon><name>Convertir en JPG</name><unique-id>givre-1</unique-id><command>givre-fichier jpg %F</command><description></description><patterns>*</patterns><image-files/></action>
+<action><icon>givre</icon><name>Convertir en PNG</name><unique-id>givre-2</unique-id><command>givre-fichier png %F</command><description></description><patterns>*</patterns><image-files/></action>
+<action><icon>givre</icon><name>Réunir dans un PDF</name><unique-id>givre-3</unique-id><command>givre-fichier pdf %F</command><description></description><patterns>*</patterns><image-files/></action>
+<action><icon>givre</icon><name>Réduire (1600 pixels)</name><unique-id>givre-4</unique-id><command>givre-fichier reduire %F</command><description></description><patterns>*</patterns><image-files/></action>
+<action><icon>givre</icon><name>Tourner à droite</name><unique-id>givre-5</unique-id><command>givre-fichier tourner %F</command><description></description><patterns>*</patterns><image-files/></action>
+<action><icon>givre</icon><name>Convertir en MP4</name><unique-id>givre-6</unique-id><command>givre-fichier mp4 %F</command><description></description><patterns>*</patterns><video-files/></action>
+<action><icon>givre</icon><name>Extraire le son en MP3</name><unique-id>givre-7</unique-id><command>givre-fichier mp3 %F</command><description></description><patterns>*</patterns><video-files/></action>
+<action><icon>givre</icon><name>Convertir en MP3</name><unique-id>givre-8</unique-id><command>givre-fichier mp3 %F</command><description></description><patterns>*</patterns><audio-files/></action>
+<action><icon>givre</icon><name>Empreinte SHA-256</name><unique-id>givre-9</unique-id><command>givre-fichier empreinte %F</command><description></description><patterns>*</patterns><audio-files/><image-files/><other-files/><text-files/><video-files/></action>
+</actions>

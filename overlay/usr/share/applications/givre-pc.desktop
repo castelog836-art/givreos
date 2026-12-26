@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mon ordinateur
+Comment=Compatibilité, énergie et test de vitesse
+Exec=givre-pc
+Icon=computer
+Categories=System;

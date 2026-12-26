@@ -1,4 +1,4 @@
-# GivreOS 3.0
+# GivreOS 3.1
 
 Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
@@ -6,13 +6,28 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (3,3 Go) en un seul fichier.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (3,6 Go) en un seul fichier.
 
-Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (6,6 Go libres nécessaires).
+Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (7,2 Go libres nécessaires).
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `a1e45834d20e5bb3f7983fa350e47907bb34cd37413d9903fd5f4f10e97a6355`
+SHA-256 : `789480d4d5f132d1c749a2749fc6fbe14b1368c5b36118bcee466b8c7f290fef`
+
+## Nouveautés de la version 3.1
+
+- **Compatibilité 32 et 64 bits** : le système est en 64 bits et ouvre aussi les programmes 32 bits.
+- **Programmes Windows** : double-clic sur un `.exe` ou un `.msi`, en 32 ou 64 bits (avec Wine ; certains ne marchent pas).
+- **AppImage** : double-clic pour les lancer.
+- **Mon ordinateur** : ce que ton PC sait faire, profils d'énergie, test de vitesse.
+- **Recherche rapide** (Windows + Espace) : applis, fichiers, calculs, Internet.
+- **Horloge** : alarmes, chronomètre, minuteur, heures du monde.
+- **Clic droit sur un fichier** : convertir en JPG, PNG, PDF, MP4 ou MP3, réduire, tourner, empreinte SHA-256.
+- **Deux jeux** : Serpent de glace et Quatre glaçons.
+- **Mes réglages** : export et import du bureau, des thèmes et des notes.
+- **Menu de démarrage** : test de la mémoire, et explication claire si la machine est réglée en 32 bits.
+
+![Programmes Windows dans GivreOS](givreos-windows.png)
 
 ## Nouveautés de la version 3.0
 
@@ -28,6 +43,10 @@ SHA-256 : `a1e45834d20e5bb3f7983fa350e47907bb34cd37413d9903fd5f4f10e97a6355`
 
 ![Choix de l'intro](givreos-centre.png)
 
+## Construction en couches
+
+`build-plus.sh` ajoute les nouveautés dans une seconde couche, sans toucher à la base de la 3.0.
+
 ## Aussi dans GivreOS
 
 - **Installateur graphique** en cinq écrans.
@@ -41,7 +60,7 @@ Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (ter
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
 1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 40 Go.
-2. Choisis `givreos-3.0-amd64.iso` comme DVD et démarre.
+2. Choisis `givreos-3.1-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.

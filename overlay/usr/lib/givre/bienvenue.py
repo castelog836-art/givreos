@@ -29,7 +29,7 @@ class Visite(Gtk.Window):
         b.pack_start(s.groupe([(k, v) for k, v in R.LISTE_INTROS.items() if k != 'surprise'], 'intro', R.intro, mini, 176), False, False, 0); return b
     def reperes(s):
         b = boite(True, 12); b.pack_start(texte('Bon à savoir', 'titre'), False, False, 0)
-        for ic, t, d in (('givre-menu', 'Touche Windows', 'Ouvre le menu. Win+C ouvre le Centre, Win+B la Boutique, Win+T le terminal.'), ('applications-games', 'Jeux inclus', 'SuperTuxKart, Extreme Tux Racer, Luanti, OpenTTD, et les jeux maison.'), ('applications-graphics', 'Création', 'Blender, Krita, GIMP, Inkscape, Kdenlive, OBS et Audacity sont déjà là.'), ('utilities-terminal', 'Commande givre', 'Tape « givre aide » dans le terminal.')):
+        for ic, t, d in (('givre-menu', 'Touche Windows', 'Ouvre le menu. Win+Espace cherche une appli ou un fichier, Win+C ouvre le Centre.'), ('applications-games', 'Jeux inclus', 'SuperTuxKart, Extreme Tux Racer, Luanti, OpenTTD, et les jeux maison.'), ('applications-graphics', 'Création', 'Blender, Krita, GIMP, Inkscape, Kdenlive, OBS et Audacity sont déjà là.'), ('utilities-terminal', 'Commande givre', 'Tape « givre aide » dans le terminal.')):
             x = boite(True, 2, valign=Gtk.Align.CENTER); x.pack_start(texte(t), False, False, 0); x.pack_start(texte(d, 'sous'), False, False, 0); b.pack_start(C.carte(icone(ic, 38), x), False, False, 0)
         k = Gtk.Button(label='Ouvrir le guide', halign=Gtk.Align.START); k.connect('clicked', lambda *_: R.lancer('xdg-open', '/usr/share/givre/guide/index.html')); b.pack_start(k, False, False, 0); return b
 if __name__ == '__main__': GLib.set_prgname('givre-bienvenue'); Visite(); Gtk.main()
