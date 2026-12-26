@@ -1,0 +1,44 @@
+#!/usr/bin/python3
+"""Actions du clic droit : givre-fichier jpg|png|pdf|reduire|tourner|mp4|mp3|empreinte fichiers...  Les originaux ne sont jamais modifies."""
+import hashlib, os, subprocess, sys
+def avis(t, d=''): subprocess.run(['notify-send', '-i', 'givre', '--', t, d]) if os.environ.get('DISPLAY') else print(t, d)
+def neuf(f, suf, ext):
+    b = os.path.splitext(f)[0] + suf; n = b + ext; i = 2
+    while os.path.exists(n): n = f'{b}-{i}{ext}'; i += 1
+    return n
+def image(f):
+    import gi; gi.require_version('GdkPixbuf', '2.0'); from gi.repository import GdkPixbuf; return GdkPixbuf, GdkPixbuf.Pixbuf.new_from_file(f).apply_embedded_orientation()
+def sauve(G, p, n, fmt):
+    if fmt == 'jpeg' and p.get_has_alpha(): p = p.composite_color_simple(p.get_width(), p.get_height(), G.InterpType.NEAREST, 255, 16, 0xffffff, 0xffffff)
+    p.savev(n, fmt, *((['quality'], ['92']) if fmt == 'jpeg' else ([], [])))
+def main(a, fs):
+    fs = [os.path.abspath(f) for f in fs]; faits = []
+    if not fs: raise SystemExit(__doc__)
+    if a == 'pdf':
+        import cairo, gi; gi.require_version('Gdk', '3.0'); from gi.repository import Gdk
+        n = neuf(fs[0], '', '.pdf'); s = cairo.PDFSurface(n, 595, 842); c = cairo.Context(s)
+        for f in fs:
+            _, p = image(f); w, h = p.get_width(), p.get_height(); L, H = (842, 595) if w > h else (595, 842); s.set_size(L, H); k = min((L-40)/w, (H-40)/h); c.save(); c.translate((L-w*k)/2, (H-h*k)/2); c.scale(k, k); Gdk.cairo_set_source_pixbuf(c, p, 0, 0); c.paint(); c.restore(); c.show_page()
+        s.finish(); return avis('PDF créé', os.path.basename(n))
+    if a == 'empreinte':
+        for f in fs:
+            with open(f, 'rb') as h: e = hashlib.file_digest(h, 'sha256').hexdigest()
+            n = neuf(f, os.path.splitext(f)[1], '.sha256'); open(n, 'w').write(f'{e}  {os.path.basename(f)}\n'); faits.append(os.path.basename(n))
+    for f in fs if a != 'empreinte' else []:
+        if a in ('jpg', 'png', 'reduire', 'tourner'):
+            G, p = image(f); png = a == 'png' or (a in ('reduire', 'tourner') and f.lower().endswith('.png')); suf = {'reduire': '-petit', 'tourner': '-tourne'}.get(a, '')
+            if a == 'reduire': k = min(1, 1600/max(p.get_width(), p.get_height())); p = p.scale_simple(max(1, int(p.get_width()*k)), max(1, int(p.get_height()*k)), G.InterpType.BILINEAR)
+            if a == 'tourner': p = p.rotate_simple(G.PixbufRotation.CLOCKWISE)
+            n = neuf(f, suf, '.png' if png else '.jpg'); sauve(G, p, n, 'png' if png else 'jpeg')
+        elif a in ('mp4', 'mp3'):
+            avis('Conversion en cours', os.path.basename(f)); n = neuf(f, '', '.' + a); o = ['-c:v', 'libx264', '-crf', '21', '-pix_fmt', 'yuv420p', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart'] if a == 'mp4' else ['-vn', '-c:a', 'libmp3lame', '-q:a', '2']
+            r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', f, *o, n], capture_output=True, text=True)
+            if r.returncode:
+                if os.path.exists(n): os.remove(n)
+                raise RuntimeError(r.stderr.strip()[-200:] or 'conversion impossible')
+        else: raise SystemExit(__doc__)
+        faits.append(os.path.basename(n))
+    avis('Terminé', ', '.join(faits[:4]) + (f' et {len(faits)-4} autres' if len(faits) > 4 else ''))
+if __name__ == '__main__':
+    try: main((sys.argv[1:] or [''])[0], sys.argv[2:])
+    except Exception as e: avis("L'opération a échoué", str(e)); sys.exit(1)

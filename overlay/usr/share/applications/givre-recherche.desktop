@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Recherche rapide
+Comment=Applis, fichiers et calculs (Windows + Espace)
+Exec=givre-recherche
+Icon=system-search
+Categories=Utility;

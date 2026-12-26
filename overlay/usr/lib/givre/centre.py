@@ -87,7 +87,7 @@ class Centre(Gtk.Window):
         q.pack_start(texte(v + (' (session d\'essai)' if LIVE else ''), 'sous'), False, False, 0); t.pack_start(q, True, True, 0); b.pack_start(t, False, False, 0)
         g = Gtk.Grid(column_spacing=12, row_spacing=12, column_homogeneous=True)
         cs = [('preferences-desktop-wallpaper', 'Personnaliser', 'Thèmes, fonds et dock', lambda *_: s.aller('apparence')), ('system-software-install', 'Installer des applis', 'Jeux, création, musique...', lambda *_: s.aller('boutique')),
-              ('system-software-update', 'Mettre à jour', 'Système et applis', lambda *_: s.action('Mise à jour', ['maj'])), ('applications-games', 'Jouer', 'Trois jeux de glace et plus', lambda *_: R.lancer('givre-jeux'))]
+              ('system-software-update', 'Mettre à jour', 'Système et applis', lambda *_: s.action('Mise à jour', ['maj'])), ('applications-games', 'Jouer', 'Six jeux de glace et plus', lambda *_: R.lancer('givre-jeux')), ('computer', 'Mon ordinateur', 'Compatibilité, énergie et vitesse', lambda *_: R.lancer('givre-pc')), ('application-x-executable', 'Programmes Windows', 'Ouvrir un .exe ou un .msi', lambda *_: R.lancer('givre-windows'))]
         if LIVE: cs[2] = ('givre', 'Installer GivreOS', 'Sur un disque', lambda *_: R.lancer('givre-installateur'))
         for i, (ic, a, d, f) in enumerate(cs):
             x = boite(False, 14, border_width=8); x.pack_start(icone(ic, 44), False, False, 0); y = boite(True, 2, valign=Gtk.Align.CENTER); y.pack_start(texte(a), False, False, 0); y.pack_start(texte(d, 'sous'), False, False, 0); x.pack_start(y, True, True, 0)
@@ -208,7 +208,23 @@ class Centre(Gtk.Window):
         l('drive-harddisk', 'Sauvegardes', "Points de restauration du système avec Timeshift.", 'Ouvrir', lambda *_: R.lancer('timeshift-launcher'))
         x = boite(True, 2, valign=Gtk.Align.CENTER); x.pack_start(texte('Pare-feu'), False, False, 0); x.pack_start(texte('Bloque les connexions entrantes non demandées.', 'sous'), False, False, 0); c = carte(icone('security-high', 40), x)
         for t, v in (('Couper', 'off'), ('Activer', 'on')): k = Gtk.Button(label=t, valign=Gtk.Align.CENTER); k.connect('clicked', lambda _, v=v: s.action('Pare-feu', ['parefeu', v])); c.pack_end(k, False, False, 0)
-        b.pack_start(c, False, False, 0); l('drive-harddisk', 'Disques', 'État de santé, formatage et clés USB.', 'Ouvrir', lambda *_: R.lancer('gnome-disks')); l('utilities-system-monitor', 'Processus', 'Voir et arrêter ce qui ralentit le PC.', 'Ouvrir', lambda *_: R.lancer('xfce4-taskmanager')); return b
+        b.pack_start(c, False, False, 0); l('drive-harddisk', 'Disques', 'État de santé, formatage et clés USB.', 'Ouvrir', lambda *_: R.lancer('gnome-disks')); l('utilities-system-monitor', 'Processus', 'Voir et arrêter ce qui ralentit le PC.', 'Ouvrir', lambda *_: R.lancer('xfce4-taskmanager'))
+        x = boite(True, 2, valign=Gtk.Align.CENTER); x.pack_start(texte('Mes réglages'), False, False, 0); x.pack_start(texte('Copie le bureau, les thèmes et les notes dans un fichier, pour les reprendre ailleurs.', 'sous'), False, False, 0); c = carte(icone('document-save', 40), x)
+        for t, f in (('Importer', s.importer), ('Exporter', s.exporter)): k = Gtk.Button(label=t, valign=Gtk.Align.CENTER); k.connect('clicked', f); c.pack_end(k, False, False, 0)
+        b.pack_start(c, False, False, 0); return b
+    def fichier(s, titre, act, ok, nom=None):
+        d = Gtk.FileChooserDialog(title=titre, transient_for=s, action=act, do_overwrite_confirmation=True); d.add_buttons('Annuler', Gtk.ResponseType.CANCEL, ok, Gtk.ResponseType.OK)
+        if nom: d.set_current_name(nom)
+        else: f = Gtk.FileFilter(); f.set_name('Réglages GivreOS'); f.add_pattern('*.givre'); d.add_filter(f)
+        r = d.run() == Gtk.ResponseType.OK and d.get_filename(); d.destroy(); return r
+    def exporter(s, *_):
+        f = s.fichier('Enregistrer mes réglages', Gtk.FileChooserAction.SAVE, 'Enregistrer', 'mes-reglages.givre')
+        if f: s.dire(R.exporter(f))
+    def importer(s, *_):
+        f = s.fichier('Choisir un fichier de réglages', Gtk.FileChooserAction.OPEN, 'Importer')
+        if not f: return
+        d = Gtk.MessageDialog(transient_for=s, modal=True, buttons=Gtk.ButtonsType.YES_NO, text='Remplacer tes réglages actuels ?', secondary_text='Les réglages actuels sont copiés avant, dans reglages-avant.givre.'); r = d.run(); d.destroy()
+        if r == Gtk.ResponseType.YES: s.dire(R.importer(f))
 if __name__ == '__main__':
     GLib.set_prgname('givre-centre'); a = sys.argv[1:]; p = a[1] if len(a) > 1 and a[0] == '--page' else 'accueil'
     Centre(p if p in ('accueil', 'apparence', 'intros', 'effets', 'boutique', 'entretien') else 'accueil'); Gtk.main()

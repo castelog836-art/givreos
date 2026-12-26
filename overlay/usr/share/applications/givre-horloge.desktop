@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Horloge
+Comment=Alarmes, chronomètre et minuteur
+Exec=givre-horloge
+Icon=accessories-clock
+Categories=Utility;

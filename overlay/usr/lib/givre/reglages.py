@@ -113,6 +113,23 @@ def heure(on):
     """Fond d'ecran qui suit l'heure du jour."""
     ecrire(heure=on)
     if on: fond(selon_heure())
+GARDE = ('givre', 'xfce4', 'plank', 'gtk-3.0', 'gtk-4.0', 'Thunar')
+def exporter(f):
+    import tarfile; d = os.path.expanduser('~/.config')
+    try:
+        with tarfile.open(f + '.tmp', 'w:gz') as t: [t.add(f'{d}/{n}', n, filter=lambda m: m if m.isfile() or m.isdir() else None) for n in GARDE if os.path.isdir(f'{d}/{n}')]
+        os.replace(f + '.tmp', f); return 'Réglages enregistrés dans ' + f
+    except OSError as e: return f"L'enregistrement a échoué : {e.strerror}"
+def importer(f):
+    import tarfile; d = os.path.expanduser('~/.config')
+    try:
+        with tarfile.open(f, 'r:gz') as t:
+            l = t.getmembers()
+            if not l or any(m.name.split('/')[0] not in GARDE or not (m.isfile() or m.isdir()) for m in l): return "Ce fichier n'est pas une sauvegarde de réglages GivreOS."
+            exporter(os.path.expanduser('~/reglages-avant.givre')); t.extractall(d, members=l, filter='data')
+        run('pkill', '-KILL', '-u', str(os.getuid()), '-x', 'xfconfd'); return 'Réglages importés. Ferme ta session puis rouvre-la pour les voir.'
+    except (EOFError, tarfile.TarError): return "Ce fichier n'est pas une sauvegarde de réglages GivreOS."
+    except OSError as e: return f"L'import a échoué : {e.strerror or e}"
 BASCULES = dict(heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
 def session():
     """Au debut de la session : relance ce que l'utilisateur a active."""
@@ -125,11 +142,21 @@ def session():
     if c['fond_anime'] != 'aucun': fond_anime(c['fond_anime'])
     live = 'boot=live' in open('/proc/cmdline').read()
     if not c['bienvenue'] and not live: ecrire(bienvenue=True); time.sleep(2); lancer('givre-bienvenue')
-    while True:   # une petite tache de fond : le fond qui suit l'heure
-        time.sleep(600); c = lire()
-        if c['heure'] and os.path.basename(c['fond']) != selon_heure(): fond(selon_heure())
+    n = 0; vu = time.strftime('%H:%M')
+    while True:   # une petite tache de fond : les alarmes, et le fond qui suit l'heure
+        time.sleep(10); n += 1; h = time.strftime('%H:%M')
+        if h != vu:
+            vu = h
+            try: l = json.load(open(os.path.dirname(CONF) + '/alarmes.json'))
+            except (OSError, ValueError): l = []
+            for a in l:
+                if a.get('on') and a.get('h') == h: lancer('givre-horloge', '--sonne', a.get('t') or 'Alarme')
+        if n % 60 == 0:
+            c = lire()
+            if c['heure'] and os.path.basename(c['fond']) != selon_heure(): fond(selon_heure())
 def main(a):
     if a == ['session']: return session()
+    if a[:1] in (['exporter'], ['importer']) and len(a) == 2: return print({'exporter': exporter, 'importer': importer}[a[0]](os.path.abspath(a[1])))
     k, v = (a + ['', ''])[:2]
     if k == 'theme' and v in THEMES: theme(v)
     elif k == 'fond' and v: fond(v)

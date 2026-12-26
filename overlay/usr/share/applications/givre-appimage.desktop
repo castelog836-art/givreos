@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lancer une AppImage
+Comment=Ouvre des fichiers .AppImage
+Exec=givre-appimage %f
+Icon=application-x-executable
+Categories=Utility;
+NoDisplay=true
+MimeType=application/vnd.appimage;application/x-appimage;application/x-iso9660-appimage;

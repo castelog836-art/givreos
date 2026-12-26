@@ -5,7 +5,8 @@ set -uo pipefail
 export LC_ALL=${LANG:-fr_CH.UTF-8}
 export NEWT_COLORS='root=white,black window=white,black border=brightcyan,black shadow=black,black title=brightcyan,black textbox=white,black label=white,black button=black,cyan actbutton=black,brightcyan compactbutton=white,black entry=black,white disentry=gray,black listbox=white,black actlistbox=black,cyan sellistbox=black,cyan actsellistbox=black,brightcyan emptyscale=,gray fullscale=,cyan'
 T="Installation de GivreOS"
-SRC=/run/live/rootfs/filesystem.squashfs
+COUCHES=/run/live/rootfs
+SRC=$COUCHES/filesystem.squashfs
 CIBLE=/mnt/givre
 JOURNAL=/var/log/givre-installer.log
 AUTO=0
@@ -19,6 +20,13 @@ erreur() {
   fin; exit 1
 }
 [ "$(id -u)" = 0 ] || { echo "Lance : sudo givre-installer"; exit 1; }
+# le systeme live est fait de plusieurs couches : on recopie leur assemblage
+PLUS=/run/live/rootfs/givre-plus.squashfs
+if [ $WEB = 0 ] && [ -d "$PLUS/usr" ]; then
+  mkdir -p /run/givre-source
+  mountpoint -q /run/givre-source || mount -t overlay givre-source -o "ro,lowerdir=$PLUS:$SRC" /run/givre-source || { echo "ERREUR : lecture du système impossible." >&2; exit 1; }
+  SRC=/run/givre-source
+fi
 [ $WEB = 1 ] || [ -d "$SRC/usr" ] || SRC=$(findmnt -rno TARGET -t squashfs | head -1)
 [ $WEB = 1 ] || { [ -n "$SRC" ] && [ -d "$SRC/usr" ]; } || erreur "Ce programme se lance depuis la session live (clé USB ou ISO)."
 
@@ -124,7 +132,8 @@ copier() {
   avance 10 "Copie du système (quelques minutes)..."
   rsync -aHAX "$SRC/" "$CIBLE/" >>"$JOURNAL" 2>&1 &
   local pid=$! tot fait
-  tot=$(df -k --output=used "$SRC" | tail -1); tot=$((tot * 26 / 10))
+  # taille compressee de toutes les couches, puis estimation une fois decompressee
+  tot=$(df -k --output=used "$COUCHES"/*.squashfs 2>/dev/null | awk '$1+0{s+=$1} END{print s+0}'); [ "$tot" -gt 0 ] || tot=$(df -k --output=used "$SRC" | tail -1); tot=$((tot * 28 / 10))
   while kill -0 $pid 2>/dev/null; do
     fait=$(df -k --output=used "$CIBLE" | tail -1)
     local pc=$((10 + fait * 65 / tot)); [ $pc -gt 75 ] && pc=75

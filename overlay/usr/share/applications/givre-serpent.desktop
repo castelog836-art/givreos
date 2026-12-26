@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Serpent de glace
+Comment=Avale les flocons sans te mordre
+Exec=givre-jeux serpent
+Icon=applications-games
+Categories=Game;

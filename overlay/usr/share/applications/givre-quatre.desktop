@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Quatre glaçons
+Comment=Aligne quatre pièces
+Exec=givre-jeux quatre
+Icon=applications-games
+Categories=Game;
