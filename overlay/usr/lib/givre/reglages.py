@@ -12,9 +12,9 @@ THEMES = {  # nom : (theme GTK, titre, accent, accent clair, fond panneau)
     'clair': ('GivreOS-Clair', 'Clair', '#1f78b0', '#1f78b0', (.05, .12, .20)),
 }
 INTROS = '/usr/share/givre/intros'; ANIMES = '/usr/share/givre/fonds-animes'
-LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'espace': 'Espace', 'ocean': 'Océan', 'surprise': 'Surprise', 'aucune': 'Aucune'}
+LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'espace': 'Espace', 'ocean': 'Océan', 'neon': 'Néon', 'fete': 'Fête', 'surprise': 'Surprise', 'aucune': 'Aucune'}
 LISTE_ANIMES = {'aucun': 'Aucun', 'neige-de-nuit': 'Neige de nuit', 'aurore': 'Aurore vivante', 'neige-de-jour': 'Neige de jour', 'neige-violette': 'Neige violette'}
-DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, transparence=False, nuit=False, sons=True, bienvenue=False)
+DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, manchot=False, transparence=False, nuit=False, sons=True, bienvenue=False)
 def lire():
     try: return {**DEFAUT, **json.load(open(CONF))}
     except (OSError, ValueError): return dict(DEFAUT)
@@ -130,14 +130,17 @@ def importer(f):
         run('pkill', '-KILL', '-u', str(os.getuid()), '-x', 'xfconfd'); return 'Réglages importés. Ferme ta session puis rouvre-la pour les voir.'
     except (EOFError, tarfile.TarError): return "Ce fichier n'est pas une sauvegarde de réglages GivreOS."
     except OSError as e: return f"L'import a échoué : {e.strerror or e}"
-BASCULES = dict(heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
+def manchot(on):
+    ecrire(manchot=on); run('pkill', '-u', str(os.getuid()), '-f', '/usr/lib/givre/manchot.py')
+    if on: lancer('python3', '/usr/lib/givre/manchot.py')
+BASCULES = dict(manchot=manchot, heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
 def session():
     """Au debut de la session : relance ce que l'utilisateur a active."""
     c = lire(); lancer('xcape', '-e', 'Super_L=Alt_L|F1')
     if c['sons']: sons(True); jouer('desktop-login')
     time.sleep(2)
     if c['disposition'] == 'dock': lancer('plank')
-    for n in ('transparence', 'neige', 'widget', 'nuit'):
+    for n in ('transparence', 'neige', 'widget', 'nuit', 'manchot'):
         if c[n]: BASCULES[n](True)
     if c['fond_anime'] != 'aucun': fond_anime(c['fond_anime'])
     live = 'boot=live' in open('/proc/cmdline').read()

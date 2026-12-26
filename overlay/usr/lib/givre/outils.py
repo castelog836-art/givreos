@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Outils GivreOS 3.1 : outils.py pc | windows [fichier] | appimage fichier | recherche | horloge [--sonne texte]"""
+"""Outils GivreOS : outils.py pc | windows [fichier] | appimage fichier | recherche | horloge [--sonne texte]"""
 import ast, json, math, operator, os, re, shutil, struct, subprocess, sys, time, unicodedata; sys.path.insert(0, '/usr/lib/givre')
 import centre as C, reglages as R
 from mesure import coeur
@@ -250,7 +250,7 @@ class Horloge(Gtk.Window):
         r = math.ceil(r); s.mt.set_text((f'{r//3600}:' if r >= 3600 else '') + f'{r % 3600//60:02d}:{r % 60:02d}'); return True
 
 if __name__ == '__main__':
-    k, *a = sys.argv[1:] or ['pc']; GLib.set_prgname('givre-' + k)
+    k, *a = sys.argv[1:] or ['pc']; GLib.set_prgname('givre-' + k); Gdk.set_program_class('givre-' + k)
     if k == 'appimage': a and appimage(a[0])
     elif k == 'horloge' and a[:1] == ['--sonne']: sonne(a[1] if len(a) > 1 and a[1] else 'Alarme')
     else: {'pc': PC, 'windows': lambda: Windows(*a[:1]), 'recherche': Recherche, 'horloge': Horloge}[k](); Gtk.main()

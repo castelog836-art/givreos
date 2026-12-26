@@ -1,4 +1,4 @@
-# GivreOS 6.0
+# GivreOS 8.0
 
 Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
@@ -6,13 +6,24 @@ Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noya
 
 ## Télécharger
 
-**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (6,5 Go) en un seul fichier.
+**[Télécharger GivreOS sur le site](https://castelog836-art.github.io/givreos/)** : l'ISO complète (8,8 Go) en un seul fichier.
 
-Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (13,0 Go libres nécessaires).
+Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en morceaux et un script qui l'assemble (17,7 Go libres nécessaires).
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `a95a5eda65eb861f25b364c0e0a242b0c65cc9025df3d8fa4f2a1d2c3f6d6f05`
+SHA-256 : `4fbf10cb0861ba93a9de79cf44c549f75237d99ec3c5a8f5cf3892204e988f86`
+
+## Nouveautés de la version 8.0
+
+- **Flocon, le manchot** : il se promène, glisse et dort en bas de ton écran. Clique dessus ou porte-le (Centre GivreOS, puis Effets).
+- **FlightGear**, simulateur de vol, et **TORCS**, course automobile.
+- **Deux jeux maison** : Labyrinthe de glace et Avalanche.
+- **Boîte à outils** : unités, code QR, mots de passe, couleurs.
+- **Calibre** pour les livres, **Mixxx** pour mixer, **Hydrogen** pour les rythmes, **Marble** pour explorer le globe.
+- **Deux intros** : Néon et Fête, avec feu d'artifice.
+
+![Flocon, le manchot de GivreOS](givreos-manchot.png)
 
 ## Nouveautés de la version 6.0
 
@@ -70,8 +81,8 @@ Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (ter
 
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
-1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 50 Go.
-2. Choisis `givreos-6.0-amd64.iso` comme DVD et démarre.
+1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 60 Go.
+2. Choisis `givreos-8.0-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.

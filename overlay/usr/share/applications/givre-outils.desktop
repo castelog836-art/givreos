@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Boîte à outils
+Comment=Unités, code QR, mots de passe et couleurs
+Exec=givre-outils
+Icon=applications-utilities
+Categories=Utility;
