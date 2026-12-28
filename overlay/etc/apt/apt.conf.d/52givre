@@ -1,0 +1,11 @@
+// GivreOS garde le systeme de base d'Ubuntu : ses correctifs de securite doivent s'installer seuls.
+Unattended-Upgrade::Allowed-Origins {
+  "Ubuntu:noble";
+  "Ubuntu:noble-security";
+  "UbuntuESMApps:noble-apps-security";
+  "UbuntuESM:noble-infra-security";
+};
+// Une mise a jour ne doit jamais s'arreter sur une question : les reglages de GivreOS sont gardes.
+Dpkg::Options { "--force-confdef"; "--force-confold"; };
+// Garde le chargeur de demarrage du disque a la meme version que le systeme.
+DPkg::Post-Invoke { "[ ! -x /usr/lib/givre/amorce.sh ] || /usr/lib/givre/amorce.sh || true"; };

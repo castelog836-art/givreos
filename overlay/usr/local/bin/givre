@@ -18,7 +18,7 @@ infos() {
 }
 case ${1:-infos} in
   infos) infos;;
-  maj|nettoyer|pilotes) action "$1";;
+  maj|reparer|nettoyer|pilotes) action "$1";;
   installer|retirer) [ -n "${2:-}" ] || { echo "Usage : givre $1 <appli>"; exit 1; }
     if grep -q "\"id\": \"$2\"" /usr/share/givre/catalogue.json; then action "$1" "$2"
     elif [ "$1" = installer ]; then sudo apt-get install "${@:2}"; else sudo apt-get remove "${@:2}"; fi;;
@@ -29,15 +29,19 @@ for a in json.load(open("/usr/share/givre/catalogue.json")):
     print("  %-15s %s : %s" % (a["id"],a["nom"],a["desc"]))'  ;;
   chercher) apt-cache search -- "${2:?Que faut-il chercher ?}";;
   parefeu) action parefeu "${2:-etat}";;
-  theme|fond|disposition|intro|anime|heure|neige|manchot|widget|transparence|nuit|sons) python3 /usr/lib/givre/reglages.py "$@";;
+  theme|fond|disposition|intro|anime|heure|neige|manchot|widget|transparence|nuit|sons|avis) python3 /usr/lib/givre/reglages.py "$@";;
   ludo|film|voix|outils|pc|windows|horloge|recherche|jeux|notes|meteo|ambiance) "givre-$1" "${@:2}" >/dev/null 2>&1 & ;;
   exporter|importer) [ -n "${2:-}" ] || { echo "Usage : givre $1 fichier.givre"; exit 1; }; python3 /usr/lib/givre/reglages.py "$1" "$2";;
+  nouveautes) cat /usr/share/givre/nouveautes.txt;;
+  version) . /etc/os-release; echo "$PRETTY_NAME";;
   centre) givre-centre >/dev/null 2>&1 & ;;
   *) cat <<EOF
 ${B}givre${N} : la commande de GivreOS
 
   ${G}infos${N}                   résumé de l'ordinateur
   ${G}maj${N}                     met à jour le système et les applis
+  ${G}reparer${N}                 répare une installation de logiciels interrompue
+  ${G}nouveautes${N}, ${G}version${N}     ce qui a changé, version du système
   ${G}boutique${N}                liste les applis proposées
   ${G}installer${N} <appli>       installe une appli (ex. : givre installer steam)
   ${G}retirer${N} <appli>         désinstalle une appli
@@ -47,12 +51,12 @@ ${B}givre${N} : la commande de GivreOS
   ${G}parefeu${N} on|off          active ou coupe le pare-feu
   ${G}theme${N} <nom>             glace, aurore, amethyste, corail, soleil, clair
   ${G}disposition${N} <nom>       classique, dock, minimal
-  ${G}intro${N} <nom>             cristal, aurore, vitesse, retro, chalet, surprise, aucune, voir
+  ${G}intro${N} <nom>             cristal, aurore, vitesse, retro, chalet, espace, ocean, neon, fete, surprise, aucune, voir
   ${G}anime${N} <nom>             fond animé : neige-de-nuit, aurore, neige-de-jour, neige-violette, aucun
   ${G}heure${N} on|off            fond d'écran qui suit l'heure du jour
   ${G}manchot${N} on|off          Flocon, le manchot du bureau
   ${G}neige${N} on|off            fait neiger sur le bureau
-  ${G}widget${N}, ${G}transparence${N}, ${G}nuit${N}, ${G}sons${N}  on|off
+  ${G}widget${N}, ${G}transparence${N}, ${G}nuit${N}, ${G}sons${N}, ${G}avis${N}  on|off
   ${G}exporter${N}, ${G}importer${N} <fichier>  copie ou reprend tes réglages
   ${G}outils${N}, ${G}ludo${N}, ${G}film${N}, ${G}voix${N}, ${G}pc${N}, ${G}windows${N}, ${G}horloge${N}, ${G}recherche${N}, ${G}jeux${N}, ${G}notes${N}, ${G}meteo${N}, ${G}ambiance${N}
   ${G}centre${N}                  ouvre le Centre GivreOS

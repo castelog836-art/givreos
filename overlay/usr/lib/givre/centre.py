@@ -159,7 +159,7 @@ class Centre(Gtk.Window):
         d.destroy()
     def effets(s):
         b = boite(True, 12); b.pack_start(texte('Effets', 'titre'), False, False, 0)
-        for cle, ic, t, d in (('manchot', 'weather-snow', 'Flocon, le manchot', 'Il se promène en bas de ton écran. Clique dessus, porte-le, ou fais un clic droit.'), ('heure', 'accessories-clock', "Fond selon l'heure", 'Aube, jour, soir et nuit : le fond change au fil de la journée.'), ('neige', 'weather-snow', 'Neige', 'Des flocons tombent sur le bureau et se posent sur les fenêtres.'), ('widget', 'accessories-clock', 'Horloge et système sur le bureau', 'Heure, date, processeur, mémoire et disque.'),
+        for cle, ic, t, d in (('avis', 'system-software-update', 'Annonce des mises à jour', 'Un message quand des mises à jour sont prêtes.'), ('manchot', 'weather-snow', 'Flocon, le manchot', 'Il se promène en bas de ton écran. Clique dessus, porte-le, ou fais un clic droit.'), ('heure', 'accessories-clock', "Fond selon l'heure", 'Aube, jour, soir et nuit : le fond change au fil de la journée.'), ('neige', 'weather-snow', 'Neige', 'Des flocons tombent sur le bureau et se posent sur les fenêtres.'), ('widget', 'accessories-clock', 'Horloge et système sur le bureau', 'Heure, date, processeur, mémoire et disque.'),
                               ('transparence', 'view-visible', 'Flou et animations', 'Ombres douces, fondus et flou derrière les fenêtres. À éviter sur un vieux PC ou en machine virtuelle.'),
                               ('nuit', 'weather-moon', 'Lumière nocturne', "Couleurs plus chaudes le soir pour reposer les yeux."), ('sons', 'audio-volume-high', 'Sons GivreOS', "Sons de cristal à l'ouverture de session et pour les alertes.")):
             i = Gtk.Switch(active=s.conf[cle], valign=Gtk.Align.CENTER)
@@ -203,6 +203,8 @@ class Centre(Gtk.Window):
         def l(ic, t, d, lab, f):
             x = boite(True, 2, valign=Gtk.Align.CENTER); x.pack_start(texte(t), False, False, 0); x.pack_start(texte(d, 'sous'), False, False, 0); c = carte(icone(ic, 40), x); k = Gtk.Button(label=lab, valign=Gtk.Align.CENTER, width_request=120); k.connect('clicked', f); c.pack_end(k, False, False, 0); b.pack_start(c, False, False, 0); return c, k
         l('system-software-update', 'Mises à jour', 'Système, applis et correctifs de sécurité.', 'Mettre à jour', lambda *_: s.action('Mise à jour', ['maj']))
+        l('emblem-default', 'Réparer', 'Termine une installation de logiciels interrompue et vérifie les services.', 'Réparer', lambda *_: s.action('Réparation', ['reparer']))
+        l('givre', 'Quoi de neuf', 'Ce qui a changé dans cette version de GivreOS.', 'Lire', s.neuf)
         l('utilities-system-monitor', 'Nettoyage', 'Supprime les paquets inutiles, les téléchargements et les vieux journaux.', 'Nettoyer', lambda *_: s.action('Nettoyage', ['nettoyer']))
         l('computer', 'Pilotes', 'Installe les pilotes recommandés, par exemple pour une carte NVIDIA.', 'Installer', lambda *_: s.action('Pilotes', ['pilotes']))
         l('drive-harddisk', 'Sauvegardes', "Points de restauration du système avec Timeshift.", 'Ouvrir', lambda *_: R.lancer('timeshift-launcher'))
@@ -212,6 +214,10 @@ class Centre(Gtk.Window):
         x = boite(True, 2, valign=Gtk.Align.CENTER); x.pack_start(texte('Mes réglages'), False, False, 0); x.pack_start(texte('Copie le bureau, les thèmes et les notes dans un fichier, pour les reprendre ailleurs.', 'sous'), False, False, 0); c = carte(icone('document-save', 40), x)
         for t, f in (('Importer', s.importer), ('Exporter', s.exporter)): k = Gtk.Button(label=t, valign=Gtk.Align.CENTER); k.connect('clicked', f); c.pack_end(k, False, False, 0)
         b.pack_start(c, False, False, 0); return b
+    def neuf(s, *_):
+        try: t = open('/usr/share/givre/nouveautes.txt').read()
+        except OSError: t = 'Aucune note.'
+        a, _, r = t.partition('\n'); d = Gtk.MessageDialog(transient_for=s, modal=True, buttons=Gtk.ButtonsType.CLOSE, text=a, secondary_text=r.strip()); d.run(); d.destroy()
     def fichier(s, titre, act, ok, nom=None):
         d = Gtk.FileChooserDialog(title=titre, transient_for=s, action=act, do_overwrite_confirmation=True); d.add_buttons('Annuler', Gtk.ResponseType.CANCEL, ok, Gtk.ResponseType.OK)
         if nom: d.set_current_name(nom)

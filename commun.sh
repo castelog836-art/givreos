@@ -1,6 +1,6 @@
 # GivreOS : parties communes a l'ISO complete (build.sh), a la mini-ISO (build-mini.sh)
 # et a l'installation par Internet (givre-installer).
-VERSION=8.0
+VERSION=8.1
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 
 PKGS=(
@@ -117,22 +117,9 @@ EOF
 # --- identite, reglages et theme ; $OV = dossier overlay
 personnaliser() {
 rsync -a --chown=root:root "$OV/" "$R/"
-chmod 755 "$R"/usr/local/bin/* "$R"/usr/local/sbin/*
+chmod 755 "$R"/usr/local/bin/* "$R"/usr/local/sbin/* "$R"/usr/lib/givre/*.sh
 inroot sh -c 'dpkg-divert --quiet --local --rename --add /usr/share/backgrounds/xfce/xfce-shapes.svg; ln -sf ../givre/givre.png /usr/share/backgrounds/xfce/xfce-shapes.svg'
-cat > "$R/usr/lib/os-release" <<EOF
-PRETTY_NAME="GivreOS $VERSION"
-NAME="GivreOS"
-VERSION_ID="$VERSION"
-VERSION="$VERSION (Edelweiss)"
-VERSION_CODENAME=noble
-ID=givre
-ID_LIKE="ubuntu debian"
-UBUNTU_CODENAME=noble
-LOGO=givre
-EOF
-printf 'GivreOS %s \\n \\l\n\n' "$VERSION" > "$R/etc/issue"
-echo "GivreOS $VERSION" > "$R/etc/issue.net"
-printf 'DISTRIB_ID=Givre\nDISTRIB_RELEASE=%s\nDISTRIB_CODENAME=noble\nDISTRIB_DESCRIPTION="GivreOS %s"\n' "$VERSION" "$VERSION" > "$R/etc/lsb-release"
+inroot /usr/lib/givre/identite.sh "$VERSION"
 rm -f "$R"/etc/update-motd.d/*
 echo givre > "$R/etc/hostname"
 printf '127.0.0.1 localhost\n127.0.1.1 givre\n::1 localhost ip6-localhost\n' > "$R/etc/hosts"

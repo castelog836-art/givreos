@@ -15,7 +15,10 @@ preparer)
   monter_tout; trap umount_all EXIT
   printf '#!/bin/sh\nexit 101\n' > $R/usr/sbin/policy-rc.d; chmod +x $R/usr/sbin/policy-rc.d
   rm -f $R/etc/resolv.conf; cp /etc/resolv.conf $R/etc/resolv.conf
+  rm -f $R/etc/apt/sources.list.d/givreos.sources # remis par le paquet, sans dependre du site pendant la construction
   inroot dpkg --add-architecture i386; inroot apt-get update; installer_paquets "${PKGS_PLUS[@]}" "${PKGS_PLUS2[@]}"
+  inroot apt-get full-upgrade -y -o Dpkg::Options::=--force-confold </dev/null
+  ./paquet.sh $C/apt; cp $C/apt/*.deb $R/tmp/; inroot sh -c 'apt-get install -y -o Dpkg::Options::=--force-confmiss -o Dpkg::Options::=--force-confnew --reinstall --allow-downgrades /tmp/givreos-systeme_*.deb; rm /tmp/givreos-systeme_*.deb'
   personnaliser; nettoyer;;
 emballer)
   umount $R; mkdir -p $C/vide; mount -t overlay givre -o ro,lowerdir=$C/vide:$(bas) $R

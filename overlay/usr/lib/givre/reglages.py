@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Reglages du bureau GivreOS : theme, fond, disposition, effets. Utilise par le Centre et la commande givre."""
-import json, os, re, shutil, signal, subprocess, sys, time
+import json, os, re, shutil, signal, subprocess, sys, threading, time
 CONF = os.path.expanduser('~/.config/givre/reglages.json')
 FONDS = '/usr/share/backgrounds/givre'
 THEMES = {  # nom : (theme GTK, titre, accent, accent clair, fond panneau)
@@ -14,7 +14,7 @@ THEMES = {  # nom : (theme GTK, titre, accent, accent clair, fond panneau)
 INTROS = '/usr/share/givre/intros'; ANIMES = '/usr/share/givre/fonds-animes'
 LISTE_INTROS = {'cristal': 'Cristal', 'aurore': 'Aurore', 'vitesse': 'Vitesse', 'retro': 'Rétro', 'chalet': 'Chalet', 'espace': 'Espace', 'ocean': 'Océan', 'neon': 'Néon', 'fete': 'Fête', 'surprise': 'Surprise', 'aucune': 'Aucune'}
 LISTE_ANIMES = {'aucun': 'Aucun', 'neige-de-nuit': 'Neige de nuit', 'aurore': 'Aurore vivante', 'neige-de-jour': 'Neige de jour', 'neige-violette': 'Neige violette'}
-DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, manchot=False, transparence=False, nuit=False, sons=True, bienvenue=False)
+DEFAUT = dict(intro='cristal', intro_quand='toujours', intro_vue=False, fond_anime='aucun', heure=False, theme='glace', fond='givre.png', disposition='classique', neige=False, widget=False, manchot=False, transparence=False, nuit=False, sons=True, avis=True, avis_vu='', bienvenue=False)
 def lire():
     try: return {**DEFAUT, **json.load(open(CONF))}
     except (OSError, ValueError): return dict(DEFAUT)
@@ -133,7 +133,22 @@ def importer(f):
 def manchot(on):
     ecrire(manchot=on); run('pkill', '-u', str(os.getuid()), '-f', '/usr/lib/givre/manchot.py')
     if on: lancer('python3', '/usr/lib/givre/manchot.py')
-BASCULES = dict(manchot=manchot, heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
+def maj_pretes():
+    """(nombre de paquets, dont securite, nouvelle version de GivreOS ou '') d'apres les listes deja telechargees."""
+    try: s = subprocess.run(['nice', 'apt-get', '-s', '-o', 'Debug::NoLocking=1', 'full-upgrade'], env={**os.environ, 'LC_ALL': 'C'}, capture_output=True, text=True, timeout=300).stdout
+    except (OSError, subprocess.TimeoutExpired): return 0, 0, ''
+    l = [x for x in s.splitlines() if x.startswith('Inst ')]
+    g = next((re.search(r'\((\S+)', x) for x in l if x.startswith('Inst givreos-systeme ')), None); return len(l), sum('-security' in x for x in l), g[1] if g else ''
+def previens():
+    c = lire(); jour = time.strftime('%F')
+    if not c['avis'] or c['avis_vu'] == jour: return
+    n, sec, g = maj_pretes()
+    if not n: return
+    ecrire(avis_vu=jour); t = f'GivreOS {g} est prêt' if g else f'{n} mise{"s" * (n > 1)} à jour prête{"s" * (n > 1)}'; d = f'Dont {sec} de sécurité.' if sec else 'À installer quand tu veux.'
+    try: r = subprocess.run(['notify-send', '-a', 'GivreOS', '-i', 'system-software-update', '-t', '30000', '-A', 'maj=Mettre à jour', t, d], capture_output=True, text=True, timeout=600).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired): return
+    if r == 'maj': lancer('givre-centre', '--page', 'entretien')
+BASCULES = dict(avis=lambda on: ecrire(avis=on), manchot=manchot, heure=heure, neige=neige, widget=widget, transparence=transparence, nuit=nuit, sons=sons)
 def session():
     """Au debut de la session : relance ce que l'utilisateur a active."""
     c = lire(); lancer('xcape', '-e', 'Super_L=Alt_L|F1')
@@ -147,7 +162,9 @@ def session():
     if not c['bienvenue'] and not live: ecrire(bienvenue=True); time.sleep(2); lancer('givre-bienvenue')
     n = 0; vu = time.strftime('%H:%M')
     while True:   # une petite tache de fond : les alarmes, et le fond qui suit l'heure
-        time.sleep(10); n += 1; h = time.strftime('%H:%M')
+        time.sleep(10); n += 1
+        if n % 2160 == 18 and not live: threading.Thread(target=previens, daemon=True).start()   # apres 3 minutes, puis toutes les 6 heures
+        h = time.strftime('%H:%M')
         if h != vu:
             vu = h
             try: l = json.load(open(os.path.dirname(CONF) + '/alarmes.json'))

@@ -1,4 +1,4 @@
-# GivreOS 8.0
+# GivreOS 8.1
 
 Distribution Linux en français, basée sur les paquets d'Ubuntu 24.04 LTS (noyau 7.0, bureau Xfce).
 
@@ -12,7 +12,28 @@ Autre possibilité : le dossier [ISO COMPILED](ISO%20COMPILED), avec l'ISO en mo
 
 Pour PC et Mac Intel 64 bits, en BIOS ou UEFI. Pas de version ARM (Mac M1 et suivants, Raspberry Pi).
 
-SHA-256 : `4fbf10cb0861ba93a9de79cf44c549f75237d99ec3c5a8f5cf3892204e988f86`
+SHA-256 : `3d25e6b95a3e76f0a53ed98f422e2f93b6909b55d59f564afe1eb8e472f990a8`
+
+## Passer de la 8.0 à la 8.1 sans réinstaller
+
+Ouvre un terminal (Windows + T) et colle :
+
+```
+cd /tmp && wget https://castelog836-art.github.io/givreos/apt/givreos-systeme_8.1_all.deb && sudo apt update && sudo apt install ./givreos-systeme_8.1_all.deb
+```
+
+Ensuite, les prochaines versions arrivent avec le bouton **Mettre à jour** (Centre GivreOS, puis Entretien).
+
+## Nouveautés de la version 8.1
+
+- **Correctifs de sécurité automatiques réparés** : avant, ils ne s'installaient jamais seuls.
+- **Mises à jour de GivreOS sans réinstaller**, avec un message quand elles sont prêtes.
+- Une mise à jour ne se bloque plus sur une question cachée, et GivreOS garde son nom.
+- Le chargeur de démarrage du disque suit les mises à jour.
+- Intro et fonds animés plus légers sans carte graphique.
+- Bouton **Réparer** et bouton **Quoi de neuf**.
+
+`paquet.sh` fabrique le paquet `givreos-systeme` et le dépôt APT du site.
 
 ## Nouveautés de la version 8.0
 
@@ -82,7 +103,7 @@ Raccourcis : touche Windows (menu), Win+C (Centre), Win+B (Boutique), Win+T (ter
 ## Dans une machine virtuelle (Parallels, VirtualBox, VMware, QEMU...)
 
 1. Crée une VM **Linux / Ubuntu (64-bit)** : 4 Go de RAM, disque virtuel de 60 Go.
-2. Choisis `givreos-8.0-amd64.iso` comme DVD et démarre.
+2. Choisis `givreos-8.1-amd64.iso` comme DVD et démarre.
 3. L'installateur s'ouvre tout seul. Suis les étapes, puis éjecte l'ISO au redémarrage.
 
 Tout est ensuite enregistré sur le disque virtuel.

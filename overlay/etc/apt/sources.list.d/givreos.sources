@@ -1,0 +1,5 @@
+# Mises a jour de GivreOS (applis maison et correctifs), servies en HTTPS par le depot du projet.
+Types: deb
+URIs: https://castelog836-art.github.io/givreos/apt
+Suites: ./
+Trusted: yes

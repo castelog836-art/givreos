@@ -1,0 +1,15 @@
+GivreOS 8.1
+
+Corrigé
+- Les correctifs de sécurité s'installent enfin tout seuls.
+- Une mise à jour ne peut plus se bloquer sur une question cachée.
+- GivreOS garde son nom après une mise à jour d'Ubuntu.
+- Le chargeur de démarrage du disque suit les mises à jour.
+- L'intro est plus légère dans une machine virtuelle ou sans carte graphique.
+- La mémoire compressée est mieux utilisée quand la RAM est pleine.
+
+Nouveau
+- GivreOS se met à jour sans réinstaller, avec le bouton Mettre à jour.
+- Un message te prévient quand des mises à jour sont prêtes.
+- Bouton Réparer : remet d'aplomb une installation de logiciels interrompue.
+- Bouton Quoi de neuf, et commandes givre reparer, givre nouveautes, givre version.

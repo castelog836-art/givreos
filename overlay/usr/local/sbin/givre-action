@@ -24,13 +24,22 @@ case ${1:-} in
   retirer) read -r -a A < <(app "${2:-}") || true; [ ${#A[@]} -gt 1 ] || { echo "Appli inconnue."; exit 2; }
     if [ "${A[0]}" = flatpak ]; then flatpak uninstall --system -y --noninteractive "${A[@]:1}"
     else "${APT[@]}" remove "${A[@]:1}"; fi;;
-  maj) echo "Recherche des mises à jour..."; "${APT[@]}" update && "${APT[@]}" full-upgrade || exit 1
+  maj) echo "Recherche des mises à jour..."; "${APT[@]}" update || { echo "Une source n'a pas répondu : les autres mises à jour continuent."; L=1; }
+    "${APT[@]}" full-upgrade || exit 1
     if flatpak remotes --system 2>/dev/null | grep -q flathub; then echo "Mise à jour des applis Flatpak..."; flatpak update --system -y --noninteractive; fi
-    [ ! -f /run/reboot-required ] || echo "Redémarre l'ordinateur pour terminer.";;
+    [ ! -f /run/reboot-required ] || echo "Redémarre l'ordinateur pour terminer."
+    [ "${L:-0}" = 0 ] || { echo "Terminé, mais une source n'a pas répondu. Vérifie la connexion, puis réessaie plus tard."; exit 1; };;
+  reparer) echo "1/5 Paquets restés à moitié installés..."; dpkg --force-confdef --force-confold --configure -a; R1=$?
+    echo "2/5 Listes de logiciels..."; "${APT[@]}" update || echo "Pas d'accès à Internet : cette étape est passée."
+    echo "3/5 Dépendances manquantes..."; "${APT[@]}" -f install; R2=$?
+    echo "4/5 Menus, icônes et polices..."; update-desktop-database -q; update-mime-database /usr/share/mime >/dev/null 2>&1; for t in hicolor GivreOS GivreOS-Base GivreOS-Clair; do gtk-update-icon-cache -qf /usr/share/icons/$t 2>/dev/null; done; fc-cache -f
+    echo "5/5 Services..."; S=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | paste -sd' '); [ -z "$S" ] && echo "Aucun service en panne." || echo "Services en panne : $S"
+    P=$(dpkg --audit); [ -z "$P" ] || echo "$P"
+    [ $R1 = 0 ] && [ $R2 = 0 ] && [ -z "$P" ] && echo "Réparation terminée." || { echo "Certains problèmes restent, voir ci-dessus."; exit 1; };;
   nettoyer) A=$(df --output=avail -k / | tail -1); "${APT[@]}" autoremove --purge; "${APT[@]}" clean; journalctl --vacuum-size=50M
     flatpak uninstall --system --unused -y --noninteractive 2>/dev/null
     B=$(df --output=avail -k / | tail -1); echo "Espace libéré : $(( (B-A) / 1024 )) Mo";;
   pilotes) listes || exit 1; echo "Matériel détecté :"; ubuntu-drivers devices; echo; echo "Installation des pilotes recommandés..."; ubuntu-drivers install;;
   parefeu) case ${2:-} in on) ufw default deny incoming && ufw --force enable;; off) ufw disable;; etat) ufw status;; *) exit 2;; esac;;
-  *) echo "Usage : givre-action installer|retirer <appli> | maj | nettoyer | pilotes | parefeu on|off|etat"; exit 2;;
+  *) echo "Usage : givre-action installer|retirer <appli> | maj | reparer | nettoyer | pilotes | parefeu on|off|etat"; exit 2;;
 esac

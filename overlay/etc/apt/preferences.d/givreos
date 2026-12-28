@@ -1,0 +1,8 @@
+# Le depot GivreOS ne peut fournir que le paquet givreos-systeme.
+Package: *
+Pin: origin castelog836-art.github.io
+Pin-Priority: -10
+
+Package: givreos-systeme
+Pin: origin castelog836-art.github.io
+Pin-Priority: 500
