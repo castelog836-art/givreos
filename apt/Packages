@@ -1,0 +1,17 @@
+Package: givreos-systeme
+Version: 8.1
+Architecture: all
+Maintainer: GivreOS <castelog836-art@users.noreply.github.com>
+Installed-Size: 540
+Depends: python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, libnotify-bin, ca-certificates, espeak-ng, slop, qrencode, unattended-upgrades
+Filename: ./givreos-systeme_8.1_all.deb
+Size: 64808
+MD5sum: 3504b3f09ecfe2eea2a08fc07b6ae6f0
+SHA1: 95038e81f11e4b91026d25efa4f44fb9720d4d69
+SHA256: 65b10b9274131cfc662dcb542dc599a5f449951bdb107f15035fa2fef5f8b461
+Section: misc
+Priority: optional
+Homepage: https://castelog836-art.github.io/givreos/
+Description: Applis, outils et correctifs de GivreOS
+ Centre GivreOS, commande givre, jeux et reglages du systeme.
+

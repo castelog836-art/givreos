@@ -1,0 +1,9 @@
+Origin: GivreOS
+Label: GivreOS
+Suite: stable
+Codename: stable
+Architectures: all amd64 i386
+Date: Mon, 28 Dec 2026 20:18:26 +0000
+SHA256:
+ 641bea4b6486a4e63f372e6fb697afbf268bee36d99224823a701ed9ec7bad15 688 Packages
+ 837e2f033b83f35fe1ade5746f51563750a0b620eefb59ed20fabed67b75b25e 482 Packages.gz
